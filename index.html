@@ -1,0 +1,1415 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Electrical Library</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f5f7fb;--card:white;--text:#14213b;--muted:#596982;--border:#dee4ee;--accent:#235ce0;--soft:#eaf1ff;--field:#fafbfd;--dot:#d4dfef}
+:root.dark{color-scheme:dark;--bg:#0c1220;--card:#141e30;--text:#edf3ff;--muted:#a4b3cb;--border:#293851;--accent:#83adff;--soft:#20365e;--field:#10192a;--dot:#253753}
+body{margin:0;font:15px 'Segoe UI',system-ui;color:var(--text);background:var(--bg)}
+header,article,aside{background:var(--card);border:1px solid var(--border)}
+header,nav,button,h2,.brand{display:flex;align-items:center;gap:10px}
+header{height:68px;padding:0 3%;border-width:0 0 1px;justify-content:space-between}
+.brand{font-size:19px;font-weight:700;letter-spacing:-.6px}
+.brand svg{width:35px}
+nav{border-radius:10px;background:var(--bg);padding:4px;gap:2px;border:1px solid var(--border)}
+button{border:0;cursor:pointer;background:transparent;color:var(--muted);font:500 14px 'Segoe UI',sans-serif;padding:10px 12px;border-radius:7px}
+button:hover,button.active{background:var(--soft);color:var(--accent)}
+button.active{font-weight:650}
+button svg,h2 svg{width:18px;height:18px;flex:none}
+nav button{padding:6px 12px;gap:7px;font-size:13px}
+nav button[aria-pressed=true]{background:var(--card);color:var(--accent);box-shadow:0 1px 4px #06173321}
+main{display:grid;grid-template-columns:246px minmax(0,1fr)}
+aside{border-width:0 1px 0 0;min-height:calc(100vh - 68px);padding:4px 16px 20px}
+aside button{width:100%;margin:2px 0;text-align:left}
+h3,#category{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700;color:var(--muted)}
+h3{margin:22px 12px 10px}
+section{width:100%;max-width:1140px;padding:30px 4.6%;margin:auto;margin-top:0}
+#category,h2 svg{color:var(--accent)}
+h1{font-size:34px;letter-spacing:-1.25px;margin:4px 0}
+p{margin:0 0 22px;color:var(--muted);line-height:1.55}
+article{padding:21px 24px;border-radius:15px;box-shadow:0 2px 4px #14213b04;min-width:0;margin-bottom:17px}
+h2{font-size:17px;margin:0 0 18px;letter-spacing:-.35px;font-weight:650}
+#reset{float:right;font-size:13px;padding:5px 8px;color:var(--accent);gap:5px}
+#inputs,.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(152px,100%),1fr));gap:16px}
+label{font-size:14px;font-weight:500}
+input,select{display:block;width:100%;padding:11px 13px;font:16px 'Cascadia Mono',Consolas,monospace;color:var(--text);background:var(--field);border:1px solid var(--border);margin-top:7px;border-radius:8px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.results>div{min-width:0}
+strong{display:block;font:600 30px 'Segoe UI',sans-serif;letter-spacing:-1px;overflow-wrap:anywhere;margin:4px 0}
+small,footer{font-size:13px;color:var(--muted)}
+.results>div:first-child strong{color:var(--accent)}
+code{display:block;font:500 18px/1.75 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--text);overflow-wrap:anywhere;white-space:pre-line}
+#formula{padding:12px 18px;background:var(--field);border-left:3px solid var(--accent);border-radius:4px 10px 10px 4px}
+#steps li{font-size:16px}
+@media(max-width:550px){#formula{font-size:17px;padding:10px 12px}}
+#screen>svg{width:100%;margin-top:15px}
+table{width:100%;text-align:center;border-collapse:collapse;margin-top:16px}td,th{padding:6px;border-bottom:1px solid var(--border)}tr.on{background:var(--soft);color:var(--accent)}
+#bands{display:flex;justify-content:space-evenly;margin:24px auto;width:68%;height:60px;background:#e4cca0;border-radius:20px}i{width:8%}
+footer{text-align:center}
+@media(max-width:920px){main{display:block}aside{display:flex;overflow:auto;min-height:0;padding:7px 12px;border-width:0 0 1px}aside button{white-space:nowrap;width:auto}aside h3{display:none}section{padding:20px 4%}}
+@media(max-width:580px){nav button{font-size:0;gap:0;padding:7px}.brand{font-size:16px}article{padding:16px}h1{font-size:28px}#inputs,.results{grid-template-columns:repeat(auto-fit,minmax(min(115px,100%),1fr))}strong{font-size:23px}}
+#workspace.split{display:grid;grid-template-columns: minmax(225px, .82fr) 1.35fr;gap:18px}
+.split #inputs{grid-template-columns:1fr;gap:11px}
+#diagram{background:radial-gradient(var(--dot) 1px,transparent 1px) center/16px 16px,var(--card);padding-bottom:8px}
+#diagram svg.circuit{display:block;width:100%;height:254px}
+#diagram h2{margin-bottom:0}
+#result:after{content:"●  Live";font:600 12px 'Segoe UI';margin-left:auto;color:var(--accent)}
+#diagram h2,#result{justify-content:flex-start}
+#screen b{font:500 17px 'Segoe UI';letter-spacing:0}
+#eq{margin-bottom:9px}
+@media(max-width:640px){#workspace.split{display:block}#diagram svg.circuit{height:auto;max-height:230px}}
+#inputs .quantity{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:0 6px}
+#inputs [hidden]{display:none!important}
+#inputs .quantity span{grid-column:1/-1}
+.quantity{font-size:14px;font-weight:500}.units{color:var(--accent);font:600 14px system-ui;padding:8px}
+#diagram{display:flex;flex-direction:column}
+#diagram[hidden]{display:none}
+#diagram svg.circuit{margin:auto}
+#diagram text{font:600 15px 'Segoe UI',sans-serif;fill:var(--text)}
+#diagram text.hot{fill:var(--accent)}
+#diagram [data-toggle]{cursor:pointer}
+#diagram [data-toggle]:hover{stroke:var(--accent)}
+#diagram .bits{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:16px 0}
+.bits button{justify-content:center;padding:6px 0;border:1px solid var(--border);background:var(--card)}
+.bits button.high{background:var(--accent);color:var(--card)}
+@media(max-width:740px){#workspace.split{display:block}}
+[hidden]{display:none!important}
+.find{display:grid;gap:8px;margin:14px 0}
+.find input,.find select{margin:0;font:14px 'Segoe UI';padding:9px;min-width:0}
+.actions{float:right;display:flex;gap:7px;margin:0 0 8px 8px}
+.actions button,.switch button{background:var(--card);border:1px solid var(--border);height:38px;justify-content:center}
+#star{font-size:21px;width:40px}
+#star[aria-pressed=true]{color:#b77300;background:#fff2c8}
+#study[aria-pressed=true],.switch button[aria-pressed=true]{background:var(--accent);color:var(--card);border-color:transparent}
+#empty{display:block;padding:10px}
+@media(min-width:921px){aside{position:sticky;top:0;height:100vh;overflow:auto;min-height:0}aside button{padding:8px 10px}aside h3{margin-top:16px}}
+@media(max-width:920px){aside{display:block}.find{grid-template-columns:1fr minmax(130px,32%);margin:2px 0 7px}#menu{display:flex;overflow:auto}}
+@media(max-width:620px){.actions{float:none;margin:0 0 12px;justify-content:space-between}}
+#steps{padding:0;list-style:none;counter-reset:step;margin:15px 0 0}
+#steps li{position:relative;border-top:1px solid var(--border);padding:15px 0 12px 40px;line-height:1.55;overflow-wrap:anywhere}
+#steps li:before{counter-increment:step;content:counter(step);position:absolute;left:0;background:var(--soft);color:var(--accent);border-radius:50%;width:27px;line-height:27px;text-align:center;font-weight:600}
+#steps code{font-size:17px;font-weight:600;margin-top:6px}
+.switch{display:flex;gap:4px;float:right}
+.switch button{height:31px;padding:4px 13px}
+#surface{background:var(--field);border:1px solid var(--border);border-radius:12px;margin-top:12px}
+#mesh{display:block;width:100%;cursor:grab;touch-action:none}
+#mesh:active{cursor:grabbing}
+#mesh text{fill:var(--text);font:600 14px 'Segoe UI'}
+#surface small{padding:12px 16px;display:block}
+#camera{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:8px 16px}
+#camera input{accent-color:var(--accent);margin:0;width:110px;padding:0}
+#camera label{display:flex;align-items:center;gap:6px}
+#home{color:var(--accent)}
+.library{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.library button{padding:5px 1px;display:flex;flex-direction:column;gap:2px;font-size:12px;background:var(--field);border:1px solid var(--border)}
+.library svg{width:60px;height:25px;color:var(--accent)}
+.library button:hover,.library button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--soft)}
+@media(max-width:420px){.library{grid-template-columns:repeat(2,1fr)}}
+summary{cursor:pointer;color:var(--accent);font-size:14px;margin-top:12px}details svg{width:100%}#browse{color:var(--accent);font-weight:650;margin-top:12px}
+#shelves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:14px;margin-bottom:24px}
+#catalog button{background:var(--card);border:1px solid var(--border);display:block;text-align:left;padding:19px;border-radius:13px;height:100%}
+#catalog button:hover{border-color:var(--accent);background:var(--soft)}
+#catalog button svg{color:var(--accent);background:var(--soft);width:36px;height:36px;padding:8px;border-radius:10px}
+#catalog button small{float:right}
+#catalog button b{display:block;font-size:18px;color:var(--text);margin:12px 0 7px}
+#catalog button span{line-height:1.5;color:var(--muted)}
+#total{color:var(--accent);font-weight:650;text-transform:uppercase;letter-spacing:1.2px;font-size:12px}
+.pair{padding:12px 0;display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.pair b{color:var(--accent)}
+.note{margin:20px 0 6px;font-size:14px}
+#diagram:has(.pair){background:var(--card);padding-bottom:18px}
+#formula{overflow-wrap:anywhere}
+@media(max-width:920px){.browsing #menu,.browsing #browse{display:none}#browse{margin-top:0}}
+ :root{--trace:#087e72}:root.dark{--trace:#48dfbe}
+#diagram:has(.instrument){background:var(--card);padding:17px}
+.drawingHead,.tune{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.drawingHead h2{font-size:16px}
+.drawingHead button,.tune button{padding:7px;border:1px solid var(--border);color:var(--accent)}
+#art,#largeArt{background:radial-gradient(var(--dot) 1px,transparent 1px) center/16px 16px;border-radius:9px;margin:9px 0}
+.instrument{display:block;width:100%;height:auto;max-height:310px;margin:auto}
+#meters,.largeMeters{display:flex;flex-wrap:wrap;background:var(--soft);border-radius:9px;gap:10px;padding:12px}
+#meters div,.largeMeters div{flex:1;min-width:90px}
+#meters b,.largeMeters b{display:block;color:var(--accent);font-size:16px;overflow-wrap:anywhere}
+#caption,#largeNote{margin:10px 0 0;line-height:1.5}
+.tune{margin-top:12px}
+.tune select{margin:0;min-width:0;font:14px 'Segoe UI',sans-serif;padding:9px}
+.tune button{font-size:20px;justify-content:center;width:40px;flex:none;height:40px}
+button:disabled{opacity:.45;cursor:default}
+#large{background:var(--card);color:var(--text);width:min(94vw,950px);border:1px solid var(--border);border-radius:16px;padding:22px}
+#large::backdrop{background:#050e22b8}
+#large .instrument{max-height:48vh}#bigMessage{display:block;margin-top:10px;color:var(--muted)}
+#large h2{margin:0}
+#largeNote{display:block;color:var(--muted)}
+@media(max-width:1100px){#workspace.split:has(.instrument){grid-template-columns:minmax(209px,.75fr) 1.35fr}#diagram:has(.instrument){padding:12px}}
+@media(max-width:740px){#workspace.split:has(.instrument){display:block}}
+#guide,#solution{padding:clamp(16px,3vw,32px);line-height:1.7}
+#guide p,#solution p{font:400 16px/1.78 "Segoe UI",system-ui,sans-serif;color:var(--text);max-width:75ch;margin:12px 0}
+#guide .kicker{font-size:12px;letter-spacing:1.3px;color:var(--accent);font-weight:650;text-transform:uppercase}
+#guide h2{font:600 27px/1.3 Georgia,serif;margin:9px 0 14px;padding-bottom:13px;border-bottom:1px solid var(--border)}
+#guide h3{font-size:17px;letter-spacing:0;text-transform:none;color:var(--text);margin:21px 0 6px}
+#links{display:flex;flex-wrap:wrap;gap:8px}
+#links button,#toggleSolution{background:var(--soft);color:var(--accent);padding:8px 12px;font-weight:600}
+#links button:hover,#toggleSolution:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+#solution .drawingHead{margin-bottom:15px;flex-wrap:wrap}
+#solution h2{margin:0;font-size:20px}
+#steps{margin:0}
+#formula{white-space:normal;line-height:1.9;overflow:auto}
+#formula>div+div{margin-top:10px}
+.calculation{font:500 18px/1.75 "Segoe UI",system-ui,sans-serif;padding:8px 1px;overflow-x:auto;overflow-wrap:anywhere;scrollbar-width:thin;font-variant-numeric:tabular-nums}
+.frac{display:inline-flex;vertical-align:middle;flex-direction:column;align-items:stretch;text-align:center;line-height:1.5;margin:0 4px;max-width:100%;min-width:1.6em}
+.frac>span{padding:2px 5px;overflow-wrap:normal}
+.frac>span:first-child{border-bottom:1.5px solid currentColor}
+.rootArg{border-top:1px solid currentColor;display:inline-block;padding:0 3px;vertical-align:middle}
+.variable{font-size:16px}
+.derivation{border-top:1px solid var(--border);padding:12px 0}
+.substituted{color:var(--accent)}
+.substituted b{display:inline-block;margin-left:5px}
+.conclusion{background:var(--soft);padding:14px 18px;border-radius:10px;margin-top:20px}
+.conclusion div{display:flex;gap:6px 24px;flex-wrap:wrap;font-size:17px;font-weight:600;color:var(--accent);overflow-wrap:anywhere}
+#steps>.calculation{background:var(--field);padding:10px 15px;border-radius:8px}
+@media(max-width:540px){.calculation,.variable{font-size:15px}.frac{margin:0 1px}#solution p,#guide p{font-size:15px}}#jumps{display:flex;gap:18px;margin:-10px 0 18px;flex-wrap:wrap}
+#jumps button{font-size:14px;font-weight:600;padding:3px 0;color:var(--accent)}
+#jumps button:hover{text-decoration:underline;background:transparent}
+#guide,#solution{scroll-margin-top:14px}
+#guide{margin-bottom:24px}
+#inputs input[type=number]{padding-left:8px;padding-right:2px}
+#inputs input::-webkit-inner-spin-button{margin:0}
+@media(min-width:921px) and (max-width:1100px){#workspace.split>article:first-child{padding:16px 12px}.quantity{grid-template-columns:minmax(0,1fr) 72px!important}}
+</style>
+<header><div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#2863ef"/><path d="M5 19H11L15 8L21 28L25 17H31" fill="none" stroke="white" stroke-width="2.5" stroke-linejoin="round"/></svg>Electrical Library</div><nav><button id="light" aria-label="Light mode">Light</button><button id="dark" aria-label="Dark mode">Dark</button></nav></header>
+<main class="browsing"><aside><button id="browse">Browse library</button><div class="find"><input type="search" id="query" placeholder="Search tools…" aria-label="Search tools"><select id="filter" aria-label="Category"><option>All categories</option><option>★ Favourites</option></select></div><div id="menu"></div><small id="empty" hidden></small></aside><section id="catalog"><span id="total"></span><h1>Electrical Library</h1><p></p><div id="shelves"></div><footer>Educational models · Check assumptions before using a result in a design.</footer></section><section id="tool" hidden><div class="actions"><button id="star"></button><button id="study">Learning mode</button></div><span id="category"></span><h1 id="title"></h1><p id="intro"></p><div id="jumps"><button id="toMath">Calculation ↓</button><button id="toTopic">Topic reference ↓</button></div>
+<div id="workspace"><article><button id="reset">Reset</button><h2 id="param">Inputs</h2><div id="inputs"></div></article><article id="diagram" hidden></article></div>
+<article><div class="switch" id="view" hidden><button id="flat">2D</button><button id="depth">3D</button></div><h2 id="result">Results</h2><div id="screen" aria-live="polite"></div>
+<div id="surface" hidden><svg id="mesh" viewBox="0 0 760 408" role="img" aria-label="Waveforms over time, voltage and phase"></svg>
+<div id="camera"><label>Rotate<input type="range" id="yaw" min="-65" max="65" value="29"></label><label>Tilt<input type="range" id="pitch" min="10" max="65" value="31"></label><button id="home">Reset view</button></div>
+<small>Drag to rotate. The bold trace is the original signal. Each row behind it advances the phase by 15°.</small></div></article><article id="solution"><div class="drawingHead"><h2 id="eq">Formula</h2><button id="toggleSolution">Show working</button></div><div id="formula"></div><div id="steps" hidden></div></article><article id="guide"></article>
+<footer>Pranjal Shishir &nbsp; · &nbsp; Ideal component models &nbsp; · &nbsp; Works offline</footer></section></main>
+<dialog id="large"><div class="drawingHead"><h2 id="bigTitle"></h2><button id="closeDrawing" aria-label="Close diagram">Close ×</button></div><div id="largeArt"></div><small id="largeNote"></small><div class="tune"><select id="bigField" aria-label="Adjust enlarged diagram input"></select><button id="downLarge" aria-label="Decrease selected value">−</button><button id="upLarge" aria-label="Increase selected value">+</button></div><small id="bigMessage" role="status"></small></dialog><script>
+
+const $=id=>document.getElementById(id)
+const fmt=x=>Number.isFinite(x)?String(+x.toPrecision(6)):(()=>{throw Error('Result outside numeric range')})()
+const colors='Black Brown Red Orange Yellow Green Blue Violet Grey White'.split(' ')
+const gates=['AND','OR','XOR','NAND','NOR','XNOR','NOT']
+function gate(g,a,b){return [a&b,a|b,a^b,1-(a&b),1-(a|b),1-(a^b),1-a][g]}
+function plot(f,end,unit,yunit,min,max){
+ const X=t=>72+580*t,Y=y=>170-145*(y-min)/(max-min)
+ let s='<svg viewBox="0 0 700 220" role="img" aria-label="Plot in '+yunit+' versus '+unit+'">'
+ for(let i=0;i<=4;i++){
+ let t=i/4,x=X(t),y=Y(min+t*(max-min))
+ s+='<path d="M72 '+y+'H652 M'+x+' 25V170" stroke="var(--border)"/><g fill="var(--muted)" font-family="monospace" font-size="13"><text x="64" y="'+(y+4)+'" text-anchor="end">'+ +(min+t*(max-min)).toPrecision(3)+'</text><text x="'+x+'" y="192" text-anchor="middle">'+ +(t*end).toPrecision(3)+'</text></g>'
+ }
+ return s+'<text x="8" y="14" fill="var(--muted)">'+yunit+'</text><text x="350" y="216" fill="var(--muted)">'+unit+'</text><polyline stroke="var(--accent)" stroke-width="3" fill="none" points="'+Array.from({length:1201},(_,i)=>X(i/1200)+','+Y(f(i/1200))).join(' ')+'"/></svg>'
+}
+const waves=[
+ ['Sine','sin(θ)',(u,t)=>Math.sin(t)],
+ ['Square','+1 for the first half, −1 for the second',u=>u<.5?1:-1],
+ ['Triangle','1 − 4|u − 0.5|',u=>1-4*Math.abs(u-.5)],
+ ['Cosine','cos(θ)',(u,t)=>Math.cos(t)],
+ ['Sawtooth','2u − 1',u=>2*u-1],
+ ['Reverse saw','1 − 2u',u=>1-2*u],
+ ['PWM pulse','1 while u < D, otherwise 0',(u,t,k)=>u<k/100?1:0,['Duty (%)',30,1,99]],
+ ['Trapezoid','clip(2 − 8|u − 0.5|, −1, 1)',u=>Math.min(1,Math.max(-1,2-8*Math.abs(u-.5)))],
+ ['Half-wave','max(0, sin θ)',(u,t)=>Math.max(0,Math.sin(t))],
+ ['Full-wave','|sin θ|',(u,t)=>Math.abs(Math.sin(t))],
+ ['Exp. rise','(1 − exp(−ku)) / (1 − exp(−k))',(u,t,k)=>Math.expm1(-k*u)/Math.expm1(-k),['Rise factor k',5,.1,20]],
+ ['Exp. decay','exp(−ku)',(u,t,k)=>Math.exp(-k*u),['Decay factor k',5,.1,20]],
+ ['Gaussian','exp(−0.5((u − 0.5) / σ)²)',(u,t,k)=>Math.exp(-.5*((u-.5)/(k/100))**2),['Width σ (% of cycle)',10,1,40]],
+ ['Damped sine','exp(−ku) sin(4θ)',(u,t,k)=>Math.exp(-k*u)*Math.sin(4*t),['Decay factor k',3,.1,20]],
+ ['AM signal','(1 + m cos θ) cos(6θ) / (1 + m)',(u,t,k)=>(1+k/100*Math.cos(t))*Math.cos(6*t)/(1+k/100),['Depth (%)',70,0,100]],
+ ['FM signal','sin(6θ + β sin θ)',(u,t,k)=>Math.sin(6*t+k*Math.sin(t)),['Index β',3,0,6]],
+ ['Third harmonic','(sin θ + h sin(3θ)) / (1 + h)',(u,t,k)=>(Math.sin(t)+k/100*Math.sin(3*t))/(1+k/100),['Harmonic (%)',33,0,100]],
+ ['Chirp','sin(2π(u + 4u²))',u=>Math.sin(2*Math.PI*(u+4*u*u))]
+]
+function sample(shape,cycles,k){
+ const u=cycles-Math.floor(cycles)
+ return waves[shape][2](u,2*Math.PI*u,k)
+}
+function repeats(shape,k){return shape===9?2:([14,15].includes(shape)&&k===0?6:1)}
+function waveCalc(shape,amp,hz,phase,offset,k){
+ const period=1000/hz, f=t=>offset+amp*sample(shape,t+phase/360,k)
+ let sum=0,mean=0,lo=Infinity,hi=-Infinity
+ const N=12000
+ for(let i=0;i<N;i++){
+ const v=offset+amp*sample(shape,(i+.5)/N,k)
+ sum+=v*v;mean+=v;lo=Math.min(lo,v);hi=Math.max(hi,v)
+ }
+ const rms=shape===6?Math.hypot((offset+amp)*Math.sqrt(k/100),offset*Math.sqrt(1-k/100)):Math.sqrt(sum/N)
+ const avg=shape===6?offset+amp*k/100:Math.abs(mean/N)<amp*1e-13?0:mean/N
+ if(offset-amp===offset||offset+amp===offset)throw Error('Reduce the offset or increase amplitude to show the signal.')
+ const info=waves[shape][3]
+ $('formula').textContent='u = fractional part of (f × t + φ / 360°), θ = 2πu. V(t) = offset + A × g(u). g(u) = '+waves[shape][1]+(info?' · '+info[0]+' = '+k:'')
+ return [{'Period (ms)':period/repeats(shape,k),'RMS (V)':rms,'Mean (V)':avg,'Peak-to-peak (V)':shape<=5||shape===7?2*amp:[6,8,9,10].includes(shape)?amp:shape===11?amp*(1-Math.exp(-k)):hi-lo},plot(t=>f(2*t),2*period,'Time (ms)','V',offset-amp,offset+amp)]
+}
+function picker(shape,values,res){
+ $('diagram').innerHTML='<h2>'+icon(paths[6])+'Waveform library</h2><div class="library"></div><small>Each preview shows one reference cycle. The plot below uses your settings.</small>'
+ const library=$('diagram').querySelector('.library')
+ const trace=Array.from({length:151},(_,i)=>(61+i/3)+','+(68-16*sample(shape,i/150+values[3]/360,values[5]))).join(' ')
+ $('diagram').insertAdjacentHTML('beforeend','<details><summary>Signal source diagram</summary><svg viewBox="0 0 380 145" role="img" aria-label="Signal generator output"><g stroke="var(--text)" stroke-width="2" fill="none"><path d="M86 36V16H286M86 100V120H286M188 120v9m-12 0h24m-19 6h14"/><circle cx="86" cy="68" r="32"/><circle cx="290" cy="16" r="4"/><circle cx="290" cy="120" r="4"/><polyline stroke="var(--accent)" points="'+trace+'"/></g><text x="160" y="55">'+fmt(values[2])+' Hz reference</text><text x="160" y="85">'+fmt(res[1])+' V RMS</text></svg></details>')
+ waves.forEach(([name,,fn,param],i)=>{
+ const btn=document.createElement('button')
+ btn.setAttribute('aria-pressed',i===shape)
+ const pts=Array.from({length:121},(_,j)=>j/2+','+(13-10*sample(i,j/120,param?.[1]))).join(' ')
+ btn.innerHTML='<svg aria-hidden="true" viewBox="0 0 60 26"><polyline fill="none" stroke="currentColor" stroke-width="1.7" points="'+pts+'"/></svg>'+name
+ btn.onclick=()=>{const sel=$('inputs').querySelector('select');sel.selectedIndex=i;update();$('diagram').querySelectorAll('button')[i].focus({preventScroll:true})}
+ library.append(btn)
+ })
+}
+const tools=[
+['Circuits','Voltage divider','Measure the unloaded output across the lower resistor.',[['Supply (V)',12,0],['Upper R₁ (kΩ)',1],['Lower R₂ (kΩ)',1]],'Vout = Vin × R₂ / (R₁ + R₂) · I = Vin / (R₁ + R₂)',(v,a,b)=>[{'Output (V)':v*b/(a+b),'Current (mA)':v/(a+b),'Supply fraction (%)':100*b/(a+b)} ]],
+['Circuits','Ohm’s law','Choose an unknown and enter the two known quantities.',[['Solve for',['Current (A)','Voltage (V)','Resistance (Ω)']],['Voltage (V)',12],['Resistance (Ω)',1000],['Current (A)',0.012]],'V = I × R · P = V × I',(s,v,r,i)=>{if(!s)i=v/r;if(s===1)v=i*r;if(s===2)r=v/i;return [{'Voltage (V)':v,'Current (A)':i,'Resistance (Ω)':r,'Power (W)':v*i}]}],
+['Circuits','Resistor networks','Compare two resistors in series and parallel.',[['R₁ (Ω)',100],['R₂ (Ω)',200]],'Rs = R₁ + R₂ · Rp = 1 / (1/R₁ + 1/R₂)',(a,b)=>[{'Series (Ω)':a+b,'Parallel (Ω)':1/(1/a+1/b)}]],
+['Circuits','Resistor bands','Read a four-band resistor with a gold tolerance band.',[['First digit',colors.slice(1)],['Second digit',colors],['Multiplier',colors,2]],'R = (10 × first + second) × 10^multiplier Ω · Gold = ±5%',(a,b,c)=>{let r=(10*(a+1)+b)*10**c;return [{'Nominal (Ω)':r,'Minimum (Ω)':r*.95,'Maximum (Ω)':r*1.05},'<div id="bands">'+[colors[a+1],colors[b],colors[c],'gold'].map(x=>'<i style="background:'+x+'"></i>').join('')+'</div>']}],
+['Circuits','AC power','Single-phase sinusoidal supply with a lagging load.',[['Voltage (V RMS)',230],['Current (A RMS)',5],['Power factor',.8,0,1]],'S = V × I · P = S × PF · Q = S × √(1 − PF²)',(v,i,p)=>[{'Real (W)':v*i*p,'Reactive (var)':v*i*Math.sqrt(1-p*p),'Apparent (VA)':v*i}]],
+['Signals','RC transient','Watch capacitor voltage over five time constants.',[['Mode',['Charge','Discharge']],['Voltage (V)',5],['R (kΩ)',10],['C (µF)',10]],'τ = RC · Charging: V(1 − exp(−t/τ)) · Discharging: V exp(−t/τ)',(m,v,r,c)=>{let f=t=>v*(m?Math.exp(-5*t):1-Math.exp(-5*t));return [{'Time constant (ms)':r*c,'At τ (V)':f(.2),'At 5τ (V)':f(1)},plot(f,5*r*c,'Time (ms)','V',0,v)]}],
+['Signals','Waveform generator','Compare two reference cycles. Adjust the phase, amplitude and DC offset.',[['Shape',waves.map(w=>w[0])],['Amplitude (V)',2],['Reference frequency (Hz)',1000],['Phase (°)',0,-360,360],['DC offset (V)',0,-1e30,1e30],['Parameter',1,0,100]],'Choose a shape to see the formula.',waveCalc],
+['Signals','RC filter','Compare first-order filter gain from DC to five times cutoff.',[['Type',['Low-pass','High-pass']],['R (kΩ)',1],['C (nF)',100],['Test (Hz)',1000]],'fc = 1 / (2πRC) · x = f / fc · Gain = (1 for low-pass, x for high-pass) / √(1 + x²)',(m,r,c,h)=>{let fc=1e6/(2*Math.PI*r*c),f=x=>(m?x:1)/Math.hypot(1,x);return [{'Cutoff (Hz)':fc,'Test gain (V/V)':f(h/fc),'Test gain (dB)':20*Math.log10(f(h/fc))},plot(t=>f(5*t),5*fc,'Frequency (Hz)','Gain',0,1)]}],
+['Digital','Number converter','Convert unsigned integers of up to 64 bits. Enter digits without prefixes.',[['Input base',['Decimal','Binary','Hexadecimal']],['Value','42']],'Binary uses 0–1. Decimal uses 0–9. Hexadecimal adds A–F.',(b,s)=>{if(![/^[0-9]+$/,/^[01]+$/,/^[0-9a-f]+$/i][b].test(s)||s.length>64)throw Error('Check the digits for the selected base.');let n=BigInt(['','0b','0x'][b]+s);if(n>=2n**64n)throw Error('Enter an unsigned 64-bit value.');return [{Decimal:n.toString(),Binary:n.toString(2),Hexadecimal:n.toString(16).toUpperCase()}]}],
+['Digital','Logic gates','Change the inputs to highlight the matching truth table row.',[['Gate',gates],['A',['0','1'],1],['B',['0','1']]],'NOT inverts A. XOR detects unequal bits. NAND, NOR and XNOR invert AND, OR and XOR.',(g,a,b)=>[{'Output Y':gate(g,a,b)},'<table><tr><th>A</th>'+(g===6?'':'<th>B</th>')+'<th>Y</th></tr>'+[0,1].flatMap(x=>(g===6?[0]:[0,1]).map(y=>'<tr class="'+(x===a&&(g===6||y===b)?'on':'')+'"><td>'+x+'</td>'+(g===6?'':'<td>'+y+'</td>')+'<td>'+gate(g,x,y)+'</td></tr>')).join('')+'</table>']],
+['Digital','Boolean simplifier','Set the four outputs of a two-input truth table. Read the simplified sum of products.',['00','01','10','11'].map((s,i)=>['AB = '+s,['0','1'],+(i===1||i===2)]),'¬ means NOT · adjacency means AND · + means OR. Adjacent 1s eliminate one variable.',(...v)=>[{'Y =': ['0','¬A¬B','¬AB','¬A','A¬B','¬B','¬AB + A¬B','¬A + ¬B','AB','¬A¬B + AB','B','¬A + B','A','A + ¬B','A + B','1'][v.reduce((a,b,i)=>a+(b<<i),0)]}]]
+]
+function icon(d){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'}
+const paths=['M12 2v3m-3 0h6v5H9zM12 10v4m-3 0h6v5H9zM12 19v3m0-10h9','M3 20h7v-3a8 8 0 1 1 4 0v3h7','M1 12h4l2-5 4 10 3-10 4 10 2-5h3','M1 12h4m14 0h4M5 8h14v8H5zM9 8v8m5-8v8','M13 2L4 14h7l-1 8 10-13h-8z','M3 3v18h18M6 17Q8 5 21 5','M2 12Q7 -4 12 12T22 12','M3 4v16h18M5 6h6q4 0 9 11','M4 6h6v12H4zM14 9l4-3v12m-3 0h6','M2 8h5m-5 8h5M7 5h5a7 7 0 0 1 0 14H7zM19 12h4','M4 4h16v16H4zM12 4v16M4 12h16']
+const symbols={param:'M3 7h4m4 0h10M7 5h4v4H7zM3 17h10m4 0h4M13 15h4v4h-4z',result:paths[6],eq:'M18 5Q12 1 11 12T5 21M6 11h11',reset:'M4 4v6h6M4 10a8 8 0 1 1 1 7',light:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',dark:'M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z'}
+for(let id in symbols)$(id).insertAdjacentHTML('afterbegin',icon(symbols[id]))
+function theme(mode){
+ document.documentElement.classList.toggle('dark',mode==='dark')
+ for(let id of ['light','dark'])$(id).setAttribute('aria-pressed',id===mode)
+ try{localStorage.setItem('appearance',mode)}catch{}
+}
+let initial=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'
+try{initial=localStorage.getItem('appearance')||initial}catch{}
+theme(initial)
+for(let id of ['light','dark'])$(id).onclick=()=>theme(id)
+let current=0
+const {sqrt,exp,atan,abs,round,log:ln,log10:log,PI:pi}=Math
+const positive=n=>Math.max(0,n),adc=(v,top)=>Math.min(Math.floor(v),top)
+const letters='abcdef'
+function equation(expr,v){
+ return expr.replace(/\b[a-f]\b/g,m=>v?'('+fmt(v[letters.indexOf(m)])+')':m.toUpperCase()).replaceAll('**','^').replaceAll('*',' × ').replaceAll('pi','π').replaceAll('sqrt','√').replaceAll('log(','log₁₀(').replaceAll('positive(','max(0, ').replaceAll(';',', ')
+}
+function addTool(cat,name,desc,fields,out,fn){
+ const text=out.map(([l,e])=>l+' = '+equation(e)).join('\n')
+ const run=(...v)=>{
+ const [a,b,c]=v
+ if(name==='Linear regulator'&&a<=b||name==='LED resistor'&&a<=b)throw Error('Supply must exceed the output or forward voltage.')
+ if(name==='Band-pass bandwidth'&&a>=b)throw Error('Upper frequency must exceed lower frequency.')
+ if(name==='DAC output'&&c>=2**b)throw Error('Enter a code between 0 and '+(2**b-1)+'.')
+ if(name==='Sensor calibration'&&b===c)throw Error('Choose distinct calibration points.')
+ if(name==='NTC thermistor'&&1/(v[3]+273.15)+ln(a/b)/c<=0)throw Error('Reading outside the model range.')
+ const nums=fn(v)
+ if(nums.some(n=>!Number.isFinite(n)))throw Error('These inputs exceed the calculation range.')
+ return [Object.fromEntries(out.map(([l],j)=>[l,nums[j]]))]
+ }
+ tools.push([cat,name,desc,fields,text,run,out])
+}
+addTool("DC analysis","Current divider","Two parallel branches split current in inverse proportion to resistance.",[["Total current (A)",3,1e-30,1e+30,false],["R₁ (Ω)",10,1e-30,1e+30,false],["R₂ (Ω)",20,1e-30,1e+30,false]],[["Branch 1 (A)","a*c/(b+c)"],["Branch 2 (A)","a*b/(b+c)"]],([a,b,c,d,e,f])=>[a*c/(b+c),a*b/(b+c)])
+addTool("DC analysis","Loaded divider","The load is parallel to the lower resistor.",[["Supply (V)",12,1e-30,1e+30,false],["Upper (Ω)",1000,1e-30,1e+30,false],["Lower (Ω)",2000,1e-30,1e+30,false],["Load (Ω)",2000,1e-30,1e+30,false]],[["Output (V)","a/(1+b/c+b/d)"],["Load current (A)","a/(1+b/c+b/d)/d"]],([a,b,c,d,e,f])=>[a/(1+b/c+b/d),a/(1+b/c+b/d)/d])
+addTool("DC analysis","Thévenin to Norton","Equivalent linear sources have the same internal resistance.",[["Open circuit (V)",12,1e-30,1e+30,false],["Source (Ω)",50,1e-30,1e+30,false],["Load (Ω)",100,1e-30,1e+30,false]],[["Norton current (A)","a/b"],["Load voltage (V)","a*c/(b+c)"]],([a,b,c,d,e,f])=>[a/b,a*c/(b+c)])
+addTool("DC analysis","Maximum power transfer","Match a resistive load to the source resistance.",[["Source (V)",12,1e-30,1e+30,false],["Internal (Ω)",50,1e-30,1e+30,false]],[["Matched load (Ω)","b"],["Maximum power (W)","a*a/(4*b)"]],([a,b,c,d,e,f])=>[b,a*a/(4*b)])
+addTool("DC analysis","Wheatstone bridge","Subtract right midpoint voltage from left with no meter loading.",[["Supply (V)",5,1e-30,1e+30,false],["Left upper (Ω)",100,1e-30,1e+30,false],["Left lower (Ω)",110,1e-30,1e+30,false],["Right upper (Ω)",100,1e-30,1e+30,false],["Right lower (Ω)",100,1e-30,1e+30,false]],[["Difference (V)","a*(c/(b+c)-e/(d+e))"]],([a,b,c,d,e,f])=>[a*(c/(b+c)-e/(d+e))])
+addTool("DC analysis","Delta to star","Multiply the adjacent delta arms and divide by the perimeter sum.",[["AB (Ω)",30,1e-30,1e+30,false],["BC (Ω)",30,1e-30,1e+30,false],["CA (Ω)",30,1e-30,1e+30,false]],[["A (Ω)","a*c/(a+b+c)"],["B (Ω)","a*b/(a+b+c)"],["C (Ω)","b*c/(a+b+c)"]],([a,b,c,d,e,f])=>[a*c/(a+b+c),a*b/(a+b+c),b*c/(a+b+c)])
+addTool("DC analysis","Star to delta","Each delta side uses the opposite star arm as divisor.",[["A (Ω)",10,1e-30,1e+30,false],["B (Ω)",10,1e-30,1e+30,false],["C (Ω)",10,1e-30,1e+30,false]],[["AB (Ω)","a+b+a*b/c"],["BC (Ω)","b+c+b*c/a"],["CA (Ω)","c+a+c*a/b"]],([a,b,c,d,e,f])=>[a+b+a*b/c,b+c+b*c/a,c+a+c*a/b])
+addTool("DC analysis","Conductor resistance","Uniform conductor at a fixed temperature.",[["Resistivity (Ω·mm²/m)",0.0175,1e-30,1e+30,false],["Length (m)",10,1e-30,1e+30,false],["Area (mm²)",2.5,1e-30,1e+30,false]],[["Resistance (Ω)","a*b/c"]],([a,b,c,d,e,f])=>[a*b/c])
+addTool("DC analysis","DC cable loss","Include the return conductor. This does not determine safe cable ratings.",[["Current (A)",5,1e-30,1e+30,false],["One-way length (m)",20,1e-30,1e+30,false],["Resistance (Ω/km)",7,1e-30,1e+30,false]],[["Round trip drop (V)","2*a*b*c/1000"],["Loss (W)","2*a*a*b*c/1000"]],([a,b,c,d,e,f])=>[2*a*b*c/1000,2*a*a*b*c/1000])
+addTool("DC analysis","Charge flow","Integrate a constant current over time.",[["Current (A)",2,1e-30,1e+30,false],["Duration (s)",60,1e-30,1e+30,false]],[["Charge (C)","a*b"],["Capacity (Ah)","a*b/3600"]],([a,b,c,d,e,f])=>[a*b,a*b/3600])
+addTool("Passive components","Capacitor bank","Parallel capacitors share voltage. Series capacitors share charge.",[["C₁ (µF)",10,1e-30,1e+30,false],["C₂ (µF)",22,1e-30,1e+30,false]],[["Series (µF)","a*b/(a+b)"],["Parallel (µF)","a+b"]],([a,b,c,d,e,f])=>[a*b/(a+b),a+b])
+addTool("Passive components","Inductor bank","Assumes zero magnetic coupling.",[["L₁ (mH)",10,1e-30,1e+30,false],["L₂ (mH)",15,1e-30,1e+30,false]],[["Series (mH)","a+b"],["Parallel (mH)","a*b/(a+b)"]],([a,b,c,d,e,f])=>[a+b,a*b/(a+b)])
+addTool("Passive components","Capacitor energy","Electric field energy grows with voltage squared.",[["Capacitance (µF)",470,1e-30,1e+30,false],["Voltage (V)",12,1e-30,1e+30,false]],[["Energy (mJ)","a*b*b/2000"],["Charge (µC)","a*b"]],([a,b,c,d,e,f])=>[a*b*b/2000,a*b])
+addTool("Passive components","Inductor energy","Magnetic field energy grows with current squared.",[["Inductance (mH)",10,1e-30,1e+30,false],["Current (A)",2,1e-30,1e+30,false]],[["Energy (mJ)","a*b*b/2"]],([a,b,c,d,e,f])=>[a*b*b/2])
+addTool("Passive components","Capacitor ramp","A constant current creates a linear voltage ramp.",[["Current (mA)",2,1e-30,1e+30,false],["Time (ms)",5,1e-30,1e+30,false],["Capacitance (µF)",10,1e-30,1e+30,false]],[["Voltage change (V)","a*b/c"]],([a,b,c,d,e,f])=>[a*b/c])
+addTool("Passive components","Inductor ramp","An ideal inductor integrates applied voltage.",[["Voltage (V)",5,1e-30,1e+30,false],["Time (µs)",20,1e-30,1e+30,false],["Inductance (µH)",100,1e-30,1e+30,false]],[["Current change (A)","a*b/c"]],([a,b,c,d,e,f])=>[a*b/c])
+addTool("Passive components","RL transient","Current rises from zero after a DC step.",[["Resistance (Ω)",100,1e-30,1e+30,false],["Inductance (mH)",20,1e-30,1e+30,false],["Supply (V)",12,1e-30,1e+30,false],["Time (ms)",1,0,1e+30,false]],[["Time constant (ms)","b/a"],["Current (A)","c/a*(1-exp(-d*a/b))"]],([a,b,c,d,e,f])=>[b/a,c/a*(1-exp(-d*a/b))])
+addTool("Passive components","Plate capacitor","Ideal parallel plates without fringing fields.",[["Area (cm²)",100,1e-30,1e+30,false],["Gap (mm)",1,1e-30,1e+30,false],["Relative permittivity",2.2,1e-30,1e+30,false]],[["Capacitance (pF)","0.88541878*a*c/b"]],([a,b,c,d,e,f])=>[0.88541878*a*c/b])
+addTool("AC & resonance","Inductive reactance","Inductive opposition increases with frequency.",[["Frequency (Hz)",50,1e-30,1e+30,false],["Inductance (mH)",100,1e-30,1e+30,false]],[["Reactance (Ω)","2*pi*a*b/1000"]],([a,b,c,d,e,f])=>[2*pi*a*b/1000])
+addTool("AC & resonance","Capacitive reactance","The capacitive impedance has a negative imaginary part.",[["Frequency (Hz)",50,1e-30,1e+30,false],["Capacitance (µF)",100,1e-30,1e+30,false]],[["Magnitude (Ω)","1e6/(2*pi*a*b)"]],([a,b,c,d,e,f])=>[1e6/(2*pi*a*b)])
+addTool("AC & resonance","Series RLC","Positive phase indicates an inductive network.",[["Frequency (Hz)",1000,1e-30,1e+30,false],["R (Ω)",100,1e-30,1e+30,false],["L (mH)",10,1e-30,1e+30,false],["C (µF)",1,1e-30,1e+30,false]],[["Net reactance (Ω)","2*pi*a*c/1000-1e6/(2*pi*a*d)"],["Impedance (Ω)","sqrt(b**2+(2*pi*a*c/1000-1e6/(2*pi*a*d))**2)"],["Phase (°)","atan((2*pi*a*c/1000-1e6/(2*pi*a*d))/b)*180/pi"]],([a,b,c,d,e,f])=>[2*pi*a*c/1000-1e6/(2*pi*a*d),sqrt(b**2+(2*pi*a*c/1000-1e6/(2*pi*a*d))**2),atan((2*pi*a*c/1000-1e6/(2*pi*a*d))/b)*180/pi])
+addTool("AC & resonance","LC resonance","Inductive and capacitive reactances cancel.",[["L (mH)",10,1e-30,1e+30,false],["C (µF)",1,1e-30,1e+30,false]],[["Resonance (Hz)","1/(2*pi*sqrt(a*b*1e-9))"]],([a,b,c,d,e,f])=>[1/(2*pi*sqrt(a*b*1e-9))])
+addTool("AC & resonance","Series quality factor","Series RLC bandwidth is measured between the half-power frequencies.",[["L (mH)",10,1e-30,1e+30,false],["C (µF)",1,1e-30,1e+30,false],["Resistance (Ω)",10,1e-30,1e+30,false]],[["Q","sqrt(1000*a/b)/c"],["Bandwidth (Hz)","1000*c/(2*pi*a)"]],([a,b,c,d,e,f])=>[sqrt(1000*a/b)/c,1000*c/(2*pi*a)])
+addTool("AC & resonance","Sine RMS","AC and DC contributions add in mean square.",[["Peak (V)",325,1e-30,1e+30,false],["Offset (V)",0,-1000000000,1e+30,false]],[["Total RMS (V)","sqrt(a*a/2+b*b)"],["Peak-to-peak (V)","2*a"]],([a,b,c,d,e,f])=>[sqrt(a*a/2+b*b),2*a])
+addTool("AC & resonance","Power triangle","Use the right triangle for sinusoidal AC.",[["Real (kW)",10,1e-30,1e+30,false],["Reactive (kvar)",6,0,1e+30,false]],[["Apparent (kVA)","sqrt(a*a+b*b)"],["Power factor","a/sqrt(a*a+b*b)"],["Angle (°)","atan(b/a)*180/pi"]],([a,b,c,d,e,f])=>[sqrt(a*a+b*b),a/sqrt(a*a+b*b),atan(b/a)*180/pi])
+addTool("AC & resonance","Power factor correction","Lagging loads. A negative result means reactive demand increases.",[["Real (kW)",10,1e-30,1e+30,false],["Initial PF",0.75,0.001,1,false],["Target PF",0.95,0.001,1,false]],[["Compensation (kvar)","a*(sqrt(1/b**2-1)-sqrt(1/c**2-1))"]],([a,b,c,d,e,f])=>[a*(sqrt(1/b**2-1)-sqrt(1/c**2-1))])
+addTool("AC & resonance","Three-phase power","Balanced three-phase RMS quantities.",[["Line voltage (V)",400,1e-30,1e+30,false],["Line current (A)",10,1e-30,1e+30,false],["Power factor",0.85,0,1,false]],[["Real (kW)","sqrt(3)*a*b*c/1000"],["Apparent (kVA)","sqrt(3)*a*b/1000"]],([a,b,c,d,e,f])=>[sqrt(3)*a*b*c/1000,sqrt(3)*a*b/1000])
+addTool("AC & resonance","Star and delta","Star line current equals phase current. Delta phase voltage equals line voltage.",[["Line voltage (V)",400,1e-30,1e+30,false],["Line current (A)",10,1e-30,1e+30,false]],[["Star phase voltage (V)","a/sqrt(3)"],["Delta phase current (A)","b/sqrt(3)"]],([a,b,c,d,e,f])=>[a/sqrt(3),b/sqrt(3)])
+addTool("Machines & magnetics","Transformer ratio","Ideal transformer with no losses.",[["Primary turns",1000,1,100000000,true],["Secondary turns",100,1,100000000,true],["Primary (V)",230,1e-30,1e+30,false],["Secondary current (A)",2,1e-30,1e+30,false]],[["Secondary (V)","c*b/a"],["Primary current (A)","d*b/a"]],([a,b,c,d,e,f])=>[c*b/a,d*b/a])
+addTool("Machines & magnetics","Transformer EMF","Sinusoidal magnetic flux in the core.",[["Frequency (Hz)",50,1e-30,1e+30,false],["Turns",500,1,100000000,true],["Peak flux (mWb)",2,1e-30,1e+30,false]],[["Induced RMS (V)","4.44288*a*b*c/1000"]],([a,b,c,d,e,f])=>[4.44288*a*b*c/1000])
+addTool("Machines & magnetics","Synchronous speed","Rotating magnetic field speed depends on pole pairs.",[["Frequency (Hz)",50,1e-30,1e+30,false],["Pole pairs",2,1,1000,true]],[["Speed (rpm)","60*a/b"]],([a,b,c,d,e,f])=>[60*a/b])
+addTool("Machines & magnetics","Induction motor slip","Negative slip indicates operation above synchronous speed.",[["Synchronous (rpm)",1500,1e-30,1e+30,false],["Rotor (rpm)",1440,1e-30,1e+30,false],["Supply (Hz)",50,1e-30,1e+30,false]],[["Slip (%)","100*(a-b)/a"],["Rotor frequency (Hz)","c*abs(a-b)/a"]],([a,b,c,d,e,f])=>[100*(a-b)/a,c*abs(a-b)/a])
+addTool("Machines & magnetics","Shaft torque","Divide shaft power by angular speed.",[["Mechanical power (kW)",5,1e-30,1e+30,false],["Speed (rpm)",1500,1e-30,1e+30,false]],[["Torque (N·m)","30000*a/(pi*b)"]],([a,b,c,d,e,f])=>[30000*a/(pi*b)])
+addTool("Machines & magnetics","Motor efficiency","Input power includes mechanical and electrical losses.",[["Shaft power (kW)",4,1e-30,1e+30,false],["Efficiency (%)",85,0.01,100,false]],[["Input (kW)","100*a/b"],["Loss (kW)","100*a/b-a"]],([a,b,c,d,e,f])=>[100*a/b,100*a/b-a])
+addTool("Machines & magnetics","DC motor back EMF","Steady state with brush drop neglected.",[["Terminal (V)",48,1e-30,1e+30,false],["Armature current (A)",5,1e-30,1e+30,false],["Armature (Ω)",0.4,1e-30,1e+30,false]],[["Back EMF (V)","a-b*c"],["Copper loss (W)","b*b*c"]],([a,b,c,d,e,f])=>[a-b*c,b*b*c])
+addTool("Machines & magnetics","Magnetic flux","Uniform field normal to the area.",[["Flux density (T)",0.5,1e-30,1e+30,false],["Area (cm²)",25,1e-30,1e+30,false]],[["Flux (mWb)","a*b/10"]],([a,b,c,d,e,f])=>[a*b/10])
+addTool("Machines & magnetics","Solenoid field","Long air-core solenoid away from its ends.",[["Turns",500,1,100000000,true],["Current (A)",1,1e-30,1e+30,false],["Length (cm)",20,1e-30,1e+30,false]],[["Field (mT)","4*pi*1e-2*a*b/c"]],([a,b,c,d,e,f])=>[4*pi*1e-2*a*b/c])
+addTool("Machines & magnetics","Mutual inductance","Coupling scales the geometric mean of self inductances.",[["L₁ (mH)",10,1e-30,1e+30,false],["L₂ (mH)",20,1e-30,1e+30,false],["Coupling",0.8,0,1,false]],[["Mutual (mH)","c*sqrt(a*b)"]],([a,b,c,d,e,f])=>[c*sqrt(a*b)])
+addTool("Power electronics","Buck converter","Ideal step-down converter in continuous conduction.",[["Input (V)",24,1e-30,1e+30,false],["Duty (%)",50,0,100,false]],[["Output (V)","a*b/100"]],([a,b,c,d,e,f])=>[a*b/100])
+addTool("Power electronics","Boost converter","Ideal continuous conduction. Real gain is limited by losses.",[["Input (V)",12,1e-30,1e+30,false],["Duty (%)",40,0,99.99,false]],[["Output (V)","a/(1-b/100)"]],([a,b,c,d,e,f])=>[a/(1-b/100)])
+addTool("Power electronics","Inverting buck-boost","The output polarity reverses relative to the input.",[["Input (V)",12,1e-30,1e+30,false],["Duty (%)",60,0,99.99,false]],[["Output (V)","-a*b/(100-b)"]],([a,b,c,d,e,f])=>[-a*b/(100-b)])
+addTool("Power electronics","Buck ripple","Peak-to-peak inductor ripple in continuous conduction.",[["Input (V)",24,1e-30,1e+30,false],["Duty (%)",50,0,100,false],["L (µH)",100,1e-30,1e+30,false],["Switching (kHz)",100,1e-30,1e+30,false]],[["Ripple (A)","a*(1-b/100)*b*10/(c*d)"]],([a,b,c,d,e,f])=>[a*(1-b/100)*b*10/(c*d)])
+addTool("Power electronics","Linear regulator","Requires input above output. Neglect quiescent current.",[["Input (V)",12,1e-30,1e+30,false],["Output (V)",5,1e-30,1e+30,false],["Load (A)",0.2,1e-30,1e+30,false]],[["Dissipation (W)","(a-b)*c"],["Efficiency (%)","100*b/a"]],([a,b,c,d,e,f])=>[(a-b)*c,100*b/a])
+addTool("Power electronics","Bridge rectifier","Two conducting diodes reduce the sinusoidal peak.",[["AC RMS (V)",12,1e-30,1e+30,false],["Diode drop (V)",0.7,0,1e+30,false]],[["Peak after bridge (V)","positive(sqrt(2)*a-2*b)"]],([a,b,c,d,e,f])=>[positive(sqrt(2)*a-2*b)])
+addTool("Power electronics","Rectifier ripple","Small-ripple approximation for a full-wave rectifier.",[["Load (A)",0.5,1e-30,1e+30,false],["Mains (Hz)",50,1e-30,1e+30,false],["Capacitor (µF)",2200,1e-30,1e+30,false]],[["Ripple (V)","1e6*a/(2*b*c)"]],([a,b,c,d,e,f])=>[1e6*a/(2*b*c)])
+addTool("Power electronics","Half-wave rectifier","Ideal diode and resistive load without smoothing.",[["Source RMS (V)",12,1e-30,1e+30,false],["Load (Ω)",100,1e-30,1e+30,false]],[["Average (V)","sqrt(2)*a/pi"],["RMS (V)","a/sqrt(2)"],["Power (W)","a*a/(2*b)"]],([a,b,c,d,e,f])=>[sqrt(2)*a/pi,a/sqrt(2),a*a/(2*b)])
+addTool("Power electronics","MOSFET losses","First-order hard switching estimate with linear transitions.",[["RMS current (A)",5,1e-30,1e+30,false],["On resistance (mΩ)",20,1e-30,1e+30,false],["Bus (V)",24,1e-30,1e+30,false],["Switch current (A)",6,1e-30,1e+30,false],["Transition sum (ns)",60,1e-30,1e+30,false],["Frequency (kHz)",100,1e-30,1e+30,false]],[["Conduction (W)","a*a*b/1000"],["Switching (W)","c*d*e*f/2e6"]],([a,b,c,d,e,f])=>[a*a*b/1000,c*d*e*f/2e6])
+addTool("Power electronics","Gate drive","One complete gate charge per switching cycle.",[["Gate charge (nC)",35,1e-30,1e+30,false],["Drive (V)",10,1e-30,1e+30,false],["Frequency (kHz)",100,1e-30,1e+30,false]],[["Mean current (mA)","a*c/1000"],["Power (W)","a*b*c/1e6"]],([a,b,c,d,e,f])=>[a*c/1000,a*b*c/1e6])
+addTool("Analog electronics","LED resistor","Ideal series resistor with supply above the LED drop.",[["Supply (V)",5,1e-30,1e+30,false],["Forward drop (V)",2,1e-30,1e+30,false],["Target (mA)",10,1e-30,1e+30,false]],[["Resistance (Ω)","1000*(a-b)/c"],["Dissipation (mW)","(a-b)*c"]],([a,b,c,d,e,f])=>[1000*(a-b)/c,(a-b)*c])
+addTool("Analog electronics","BJT bias","Forward active region with constant beta.",[["Base (µA)",50,1e-30,1e+30,false],["Current gain",100,1e-30,1e+30,false]],[["Collector (mA)","a*b/1000"],["Emitter (mA)","a*(b+1)/1000"]],([a,b,c,d,e,f])=>[a*b/1000,a*(b+1)/1000])
+addTool("Analog electronics","Transconductance","Small-signal bipolar transistor model.",[["Collector (mA)",1,1e-30,1e+30,false],["Thermal voltage (mV)",25.85,1e-30,1e+30,false]],[["gm (mS)","1000*a/b"],["Intrinsic resistance (Ω)","b/a"]],([a,b,c,d,e,f])=>[1000*a/b,b/a])
+addTool("Analog electronics","Inverting amplifier","Ideal op-amp without rail clipping.",[["Input (kΩ)",10,1e-30,1e+30,false],["Feedback (kΩ)",47,1e-30,1e+30,false],["Signal (V)",0.2,-1000000,1e+30,false]],[["Gain","-b/a"],["Output (V)","-c*b/a"]],([a,b,c,d,e,f])=>[-b/a,-c*b/a])
+addTool("Analog electronics","Non-inverting amplifier","Ideal negative feedback with no saturation.",[["To ground (kΩ)",10,1e-30,1e+30,false],["Feedback (kΩ)",47,1e-30,1e+30,false],["Signal (V)",0.2,-1000000,1e+30,false]],[["Gain","1+b/a"],["Output (V)","c*(1+b/a)"]],([a,b,c,d,e,f])=>[1+b/a,c*(1+b/a)])
+addTool("Analog electronics","Op-amp bandwidth","Single dominant pole approximation.",[["Gain bandwidth (MHz)",10,1e-30,1e+30,false],["Noise gain",20,1,1e+30,false]],[["Bandwidth (kHz)","1000*a/b"]],([a,b,c,d,e,f])=>[1000*a/b])
+addTool("Analog electronics","Slew rate","Maximum slope of a sinusoid.",[["Peak (V)",5,1e-30,1e+30,false],["Frequency (kHz)",100,1e-30,1e+30,false]],[["Minimum slew (V/µs)","2*pi*a*b/1000"]],([a,b,c,d,e,f])=>[2*pi*a*b/1000])
+addTool("Analog electronics","555 astable","Standard timer with separate charge and discharge paths.",[["R₁ (kΩ)",10,1e-30,1e+30,false],["R₂ (kΩ)",47,1e-30,1e+30,false],["C (nF)",10,1e-30,1e+30,false]],[["Frequency (Hz)","1e6/(ln(2)*(a+2*b)*c)"],["Duty (%)","100*(a+b)/(a+2*b)"]],([a,b,c,d,e,f])=>[1e6/(ln(2)*(a+2*b)*c),100*(a+b)/(a+2*b)])
+addTool("Analog electronics","555 monostable","Timing capacitor rises to two thirds of the supply.",[["Resistance (kΩ)",100,1e-30,1e+30,false],["Capacitance (µF)",10,1e-30,1e+30,false]],[["Pulse (ms)","ln(3)*a*b"]],([a,b,c,d,e,f])=>[ln(3)*a*b])
+addTool("Analog electronics","Thermal noise","Johnson noise in an ideal resistor.",[["Resistance (Ω)",1000,1e-30,1e+30,false],["Temperature (K)",300,1e-30,1e+30,false],["Bandwidth (Hz)",20000,1e-30,1e+30,false]],[["RMS noise (µV)","1e6*sqrt(4*1.380649e-23*a*b*c)"]],([a,b,c,d,e,f])=>[1e6*sqrt(4*1.380649e-23*a*b*c)])
+addTool("Digital systems","ADC quantization","Uniform unipolar converter with floor quantization and clipping.",[["Reference (V)",3.3,1e-30,1e+30,false],["Bits",12,1,32,true],["Input (V)",1.65,0,1e+30,false]],[["Step (mV)","1000*a/2**b"],["Code","adc(c/a*2**b;2**b-1)"]],([a,b,c,d,e,f])=>[1000*a/2**b,adc(c/a*2**b,2**b-1)])
+addTool("Digital systems","DAC output","Unipolar ideal DAC with full scale one step below reference.",[["Reference (V)",5,1e-30,1e+30,false],["Bits",8,1,32,true],["Code",128,0,4294967295,true]],[["Output (V)","a*c/2**b"],["Step (mV)","1000*a/2**b"]],([a,b,c,d,e,f])=>[a*c/2**b,1000*a/2**b])
+addTool("Digital systems","Clock period","Duration equals cycle count divided by frequency.",[["Clock (MHz)",16,1e-30,1e+30,false],["Cycles",8,1,1000000000,true]],[["Cycle (ns)","1000/a"],["Duration (µs)","b/a"]],([a,b,c,d,e,f])=>[1000/a,b/a])
+addTool("Digital systems","Timer overflow","Free-running binary timer starting at zero.",[["Clock (MHz)",16,1e-30,1e+30,false],["Prescaler",64,1,1000000000,true],["Bits",8,1,32,true]],[["Overflow (ms)","b*2**c/(1000*a)"],["Rate (Hz)","1e6*a/(b*2**c)"]],([a,b,c,d,e,f])=>[b*2**c/(1000*a),1e6*a/(b*2**c)])
+addTool("Digital systems","PWM timing","One switching period splits into high and low intervals.",[["Frequency (kHz)",20,1e-30,1e+30,false],["Duty (%)",60,0,100,false]],[["High (µs)","10*b/a"],["Low (µs)","10*(100-b)/a"]],([a,b,c,d,e,f])=>[10*b/a,10*(100-b)/a])
+addTool("Digital systems","UART throughput","One start bit with continuous frames.",[["Baud",115200,1e-30,1e+30,false],["Data bits",8,5,9,true],["Parity bits",0,0,1,true],["Stop bits",1,1,2,true]],[["Frames/s","a/(1+b+c+d)"],["Payload (bit/s)","a*b/(1+b+c+d)"]],([a,b,c,d,e,f])=>[a/(1+b+c+d),a*b/(1+b+c+d)])
+addTool("Digital systems","I²C rise time","RC rise between 30% and 70% of supply.",[["Pull-up (kΩ)",4.7,1e-30,1e+30,false],["Bus (pF)",100,1e-30,1e+30,false]],[["Rise (ns)","0.8473*a*b"]],([a,b,c,d,e,f])=>[0.8473*a*b])
+addTool("Digital systems","Memory capacity","One word per binary address.",[["Address bits",16,1,48,true],["Word bits",8,1,128,true]],[["Words","2**a"],["Storage (KiB)","2**a*b/8192"]],([a,b,c,d,e,f])=>[2**a,2**a*b/8192])
+addTool("Digital systems","CMOS switching","Activity counts charging transitions per clock.",[["Activity",0.2,0,1,false],["Load (pF)",10,1e-30,1e+30,false],["Supply (V)",1.8,1e-30,1e+30,false],["Clock (MHz)",100,1e-30,1e+30,false]],[["Dynamic power (mW)","a*b*c*c*d/1000"]],([a,b,c,d,e,f])=>[a*b*c*c*d/1000])
+addTool("Signals & DSP","Sampling limit","A positive margin leaves room for a practical anti-alias filter.",[["Highest tone (Hz)",20000,1e-30,1e+30,false],["Sampling (Hz)",48000,1e-30,1e+30,false]],[["Nyquist frequency (Hz)","b/2"],["Margin (Hz)","b/2-a"]],([a,b,c,d,e,f])=>[b/2,b/2-a])
+addTool("Signals & DSP","FFT bins","Bin spacing and record duration are reciprocals.",[["Sampling (Hz)",48000,1e-30,1e+30,false],["Samples",1024,2,1000000000,true]],[["Spacing (Hz)","a/b"],["Window (ms)","1000*b/a"]],([a,b,c,d,e,f])=>[a/b,1000*b/a])
+addTool("Signals & DSP","Aliased tone","Fold a single real sinusoid into the first Nyquist zone.",[["Tone (Hz)",900,1e-30,1e+30,false],["Sampling (Hz)",1000,1e-30,1e+30,false]],[["Observed (Hz)","abs(a-b*round(a/b))"]],([a,b,c,d,e,f])=>[abs(a-b*round(a/b))])
+addTool("Signals & DSP","Phase delay","Unwrapped phase lag for a pure delay.",[["Frequency (Hz)",1000,1e-30,1e+30,false],["Delay (µs)",250,0,1e+30,false]],[["Phase lag (°)","360*a*b/1e6"]],([a,b,c,d,e,f])=>[360*a*b/1e6])
+addTool("Signals & DSP","Signal to noise","Power ratio expressed in decibels.",[["Signal (mW)",100,1e-30,1e+30,false],["Noise (mW)",0.01,1e-30,1e+30,false]],[["SNR (dB)","10*log(a/b)"]],([a,b,c,d,e,f])=>[10*log(a/b)])
+addTool("Signals & DSP","Harmonic distortion","RMS voltages. Only the supplied harmonics are included.",[["Fundamental (V)",10,1e-30,1e+30,false],["Second (V)",0.3,0,1e+30,false],["Third (V)",0.4,0,1e+30,false]],[["THD (%)","100*sqrt(b*b+c*c)/a"]],([a,b,c,d,e,f])=>[100*sqrt(b*b+c*c)/a])
+addTool("Signals & DSP","Band-pass bandwidth","Geometric centre of two ordered half-power frequencies.",[["Lower (Hz)",500,1e-30,1e+30,false],["Upper (Hz)",2000,1e-30,1e+30,false]],[["Centre (Hz)","sqrt(a*b)"],["Bandwidth (Hz)","b-a"],["Q","sqrt(a*b)/(b-a)"]],([a,b,c,d,e,f])=>[sqrt(a*b),b-a,sqrt(a*b)/(b-a)])
+addTool("Signals & DSP","ADC ideal SNR","Full-scale sine with ideal quantization noise.",[["Resolution (bits)",12,1,32,true]],[["SNR (dB)","6.0206*a+1.7609"]],([a,b,c,d,e,f])=>[6.0206*a+1.7609])
+addTool("Signals & DSP","Moving average","Uniform finite impulse response filter.",[["Samples",8,2,100000000,true],["Sampling (Hz)",8000,1e-30,1e+30,false]],[["First null (Hz)","b/a"],["Group delay (ms)","500*(a-1)/b"]],([a,b,c,d,e,f])=>[b/a,500*(a-1)/b])
+addTool("Control systems","First-order response","Zero initial value and a constant step input.",[["Time constant (s)",2,1e-30,1e+30,false],["Time (s)",4,0,1e+30,false],["Final value",10,1e-30,1e+30,false]],[["Response","c*(1-exp(-b/a))"],["95% time (s)","a*ln(20)"]],([a,b,c,d,e,f])=>[c*(1-exp(-b/a)),a*ln(20)])
+addTool("Control systems","Damping ratio","Standard underdamped second-order step response.",[["Overshoot (%)",10,0.001,99.99,false]],[["Damping","-ln(a/100)/sqrt(pi*pi+ln(a/100)**2)"]],([a,b,c,d,e,f])=>[-ln(a/100)/sqrt(pi*pi+ln(a/100)**2)])
+addTool("Control systems","Second-order response","Approximate 2% settling time for moderate damping.",[["Damping",0.5,0.001,0.9999,false],["Natural frequency (rad/s)",10,1e-30,1e+30,false]],[["Overshoot (%)","100*exp(-pi*a/sqrt(1-a*a))"],["Peak time (s)","pi/(b*sqrt(1-a*a))"],["Settling estimate (s)","4/(a*b)"]],([a,b,c,d,e,f])=>[100*exp(-pi*a/sqrt(1-a*a)),pi/(b*sqrt(1-a*a)),4/(a*b)])
+addTool("Control systems","Feedback gain","Static scalar negative feedback.",[["Forward gain",100,1e-30,1e+30,false],["Feedback factor",0.1,0,1e+30,false]],[["Closed loop","a/(1+a*b)"],["Sensitivity","1/(1+a*b)"]],([a,b,c,d,e,f])=>[a/(1+a*b),1/(1+a*b)])
+addTool("Control systems","Integrator","Ideal inverting integrator with a constant input.",[["Input (V)",1,-1000000,1e+30,false],["Duration (ms)",10,1e-30,1e+30,false],["R (kΩ)",100,1e-30,1e+30,false],["C (µF)",1,1e-30,1e+30,false]],[["Output change (V)","-a*b/(c*d)"]],([a,b,c,d,e,f])=>[-a*b/(c*d)])
+addTool("Control systems","Pole time constant","Single real pole on the negative real axis.",[["Pole magnitude (rad/s)",50,1e-30,1e+30,false]],[["Time constant (ms)","1000/a"],["Corner (Hz)","a/(2*pi)"]],([a,b,c,d,e,f])=>[1000/a,a/(2*pi)])
+addTool("RF & communications","Wavelength","Propagation speed divided by frequency.",[["Frequency (MHz)",100,1e-30,1e+30,false],["Velocity factor",1,0.01,1,false]],[["Wavelength (m)","299.792458*b/a"],["Quarter wave (m)","299.792458*b/(4*a)"]],([a,b,c,d,e,f])=>[299.792458*b/a,299.792458*b/(4*a)])
+addTool("RF & communications","Free-space path loss","Far-field free-space propagation without obstacles.",[["Distance (km)",1,1e-30,1e+30,false],["Frequency (MHz)",2400,1e-30,1e+30,false]],[["Loss (dB)","20*log(4*pi*a*b*1000/299.792458)"]],([a,b,c,d,e,f])=>[20*log(4*pi*a*b*1000/299.792458)])
+addTool("RF & communications","RF link budget","Add antenna gains and subtract losses.",[["Transmit (dBm)",20,-300,1e+30,false],["Tx gain (dBi)",3,-100,1e+30,false],["Rx gain (dBi)",3,-100,1e+30,false],["Path loss (dB)",100,0,1e+30,false],["Other losses (dB)",2,0,1e+30,false]],[["Received (dBm)","a+b+c-d-e"]],([a,b,c,d,e,f])=>[a+b+c-d-e])
+addTool("RF & communications","VSWR","Purely resistive termination on a lossless line.",[["Load (Ω)",75,1e-30,1e+30,false],["Line (Ω)",50,1e-30,1e+30,false]],[["Reflection magnitude","abs((a-b)/(a+b))"],["VSWR","(1+abs((a-b)/(a+b)))/(1-abs((a-b)/(a+b)))"],["Reflected (%)","100*((a-b)/(a+b))**2"]],([a,b,c,d,e,f])=>[abs((a-b)/(a+b)),(1+abs((a-b)/(a+b)))/(1-abs((a-b)/(a+b))),100*((a-b)/(a+b))**2])
+addTool("RF & communications","Shannon capacity","Theoretical upper bound for an additive white Gaussian noise channel.",[["Bandwidth (kHz)",20,1e-30,1e+30,false],["SNR (dB)",30,-200,200,false]],[["Capacity (kbit/s)","a*ln(1+10**(b/10))/ln(2)"]],([a,b,c,d,e,f])=>[a*ln(1+10**(b/10))/ln(2)])
+addTool("RF & communications","FM bandwidth","Carson’s approximate bandwidth rule.",[["Deviation (kHz)",75,1e-30,1e+30,false],["Highest tone (kHz)",15,1e-30,1e+30,false]],[["Bandwidth (kHz)","2*(a+b)"],["Modulation index","a/b"]],([a,b,c,d,e,f])=>[2*(a+b),a/b])
+addTool("RF & communications","dBm to power","Reference power is one milliwatt.",[["Level (dBm)",30,-300,300,false]],[["Power (mW)","10**(a/10)"],["Power (W)","10**((a-30)/10)"]],([a,b,c,d,e,f])=>[10**(a/10),10**((a-30)/10)])
+addTool("RF & communications","Power to dBm","Compare with one milliwatt and one watt.",[["Power (W)",1,1e-30,1e+30,false]],[["Level (dBm)","10*log(a*1000)"],["Level (dBW)","10*log(a)"]],([a,b,c,d,e,f])=>[10*log(a*1000),10*log(a)])
+addTool("Energy & storage","Battery pack","Identical cells at nominal voltage.",[["Cell (V)",3.7,1e-30,1e+30,false],["Cell capacity (Ah)",2.5,1e-30,1e+30,false],["Series count",4,1,1000000,true],["Parallel count",2,1,1000000,true]],[["Voltage (V)","a*c"],["Capacity (Ah)","b*d"],["Energy (Wh)","a*b*c*d"]],([a,b,c,d,e,f])=>[a*c,b*d,a*b*c*d])
+addTool("Energy & storage","Battery runtime","Constant load and fixed conversion efficiency.",[["Energy (Wh)",500,1e-30,1e+30,false],["Load (W)",50,1e-30,1e+30,false],["Usable (%)",80,0,100,false],["Efficiency (%)",90,0,100,false]],[["Runtime (h)","a*c*d/(10000*b)"]],([a,b,c,d,e,f])=>[a*c*d/(10000*b)])
+addTool("Energy & storage","Battery C-rate","Discharge current relative to nominal capacity.",[["Capacity (Ah)",2.5,1e-30,1e+30,false],["Current (A)",5,1e-30,1e+30,false]],[["C-rate","b/a"],["Ideal time (min)","60*a/b"]],([a,b,c,d,e,f])=>[b/a,60*a/b])
+addTool("Energy & storage","Solar yield","Average yield estimate at a constant performance ratio.",[["Array (kW)",3,1e-30,1e+30,false],["Peak sun hours",5,0,24,false],["Performance (%)",80,0,100,false]],[["Daily (kWh)","a*b*c/100"],["30 days (kWh)","30*a*b*c/100"]],([a,b,c,d,e,f])=>[a*b*c/100,30*a*b*c/100])
+addTool("Energy & storage","EV range","Constant average consumption without reserve.",[["Usable energy (kWh)",60,1e-30,1e+30,false],["Consumption (kWh/100km)",16,1e-30,1e+30,false]],[["Distance (km)","100*a/b"]],([a,b,c,d,e,f])=>[100*a/b])
+addTool("Energy & storage","Energy use","Steady load over the selected number of days.",[["Power (W)",80,1e-30,1e+30,false],["Hours per day",6,0,24,false],["Days",30,1,365,true]],[["Total (kWh)","a*b*c/1000"]],([a,b,c,d,e,f])=>[a*b*c/1000])
+addTool("Energy & storage","Wind turbine","Steady wind with a fixed aerodynamic coefficient.",[["Radius (m)",2,1e-30,1e+30,false],["Wind (m/s)",8,1e-30,1e+30,false],["Air density (kg/m³)",1.225,1e-30,1e+30,false],["Power coefficient",0.4,0,0.593,false]],[["Shaft power (W)","0.5*c*pi*a*a*b**3*d"]],([a,b,c,d,e,f])=>[0.5*c*pi*a*a*b**3*d])
+addTool("Sensors & instruments","NTC thermistor","Single beta model near its reference temperature.",[["Measured (Ω)",10000,1e-30,1e+30,false],["Reference (Ω)",10000,1e-30,1e+30,false],["Beta (K)",3950,1e-30,1e+30,false],["Reference (°C)",25,-273,500,false]],[["Temperature (°C)","1/(1/(d+273.15)+ln(a/b)/c)-273.15"]],([a,b,c,d,e,f])=>[1/(1/(d+273.15)+ln(a/b)/c)-273.15])
+addTool("Sensors & instruments","RTD linear model","Linear approximation for a platinum resistance sensor.",[["Reading (Ω)",138.5,1e-30,1e+30,false],["At zero (Ω)",100,1e-30,1e+30,false],["Coefficient",0.00385,1e-30,1e+30,false]],[["Temperature (°C)","(a/b-1)/c"]],([a,b,c,d,e,f])=>[(a/b-1)/c])
+addTool("Sensors & instruments","Strain gauge","Relative resistance change divided by gauge factor.",[["Change (Ω)",0.12,-1000000,1e+30,false],["Nominal (Ω)",120,1e-30,1e+30,false],["Gauge factor",2,1e-30,1e+30,false]],[["Strain (µε)","1e6*a/(b*c)"]],([a,b,c,d,e,f])=>[1e6*a/(b*c)])
+addTool("Sensors & instruments","Current loop","Scale a 4–20 mA sensor to engineering units.",[["Loop (mA)",12,4,20,false],["Lower range",0,-1000000000,1e+30,false],["Upper range",100,-1000000000,1e+30,false]],[["Reading","b+(a-4)*(c-b)/16"],["Span (%)","100*(a-4)/16"]],([a,b,c,d,e,f])=>[b+(a-4)*(c-b)/16,100*(a-4)/16])
+addTool("Sensors & instruments","Shunt measurement","Use the voltage drop at the shunt terminals.",[["Drop (mV)",50,1e-30,1e+30,false],["Shunt (mΩ)",10,1e-30,1e+30,false]],[["Current (A)","a/b"],["Power (W)","a*a/(1000*b)"]],([a,b,c,d,e,f])=>[a/b,a*a/(1000*b)])
+addTool("Sensors & instruments","Meter loading","The meter input forms a loaded divider.",[["Open circuit (V)",10,1e-30,1e+30,false],["Source (kΩ)",100,1e-30,1e+30,false],["Meter (MΩ)",10,1e-30,1e+30,false]],[["Measured (V)","a*1000*c/(b+1000*c)"],["Error magnitude (%)","100*b/(b+1000*c)"]],([a,b,c,d,e,f])=>[a*1000*c/(b+1000*c),100*b/(b+1000*c)])
+addTool("Sensors & instruments","Oscilloscope rise time","Approximate 10–90% rise time for a single-pole response.",[["Bandwidth (MHz)",100,1e-30,1e+30,false]],[["Rise time (ns)","350/a"]],([a,b,c,d,e,f])=>[350/a])
+addTool("Sensors & instruments","Measurement error","Compare a reading against a positive reference.",[["Measured",9.9,-1000000000,1e+30,false],["Reference",10,1e-30,1e+30,false]],[["Absolute error","abs(a-b)"],["Relative error (%)","100*abs(a-b)/b"]],([a,b,c,d,e,f])=>[abs(a-b),100*abs(a-b)/b])
+addTool("Sensors & instruments","Encoder speed","Use effective pulses per revolution after decoding.",[["Pulse count",1000,0,1000000000,true],["Pulses per rev",500,1,1000000000,true],["Gate time (s)",0.5,1e-30,1e+30,false]],[["Speed (rpm)","60*a/(b*c)"]],([a,b,c,d,e,f])=>[60*a/(b*c)])
+addTool("Sensors & instruments","Ultrasonic distance","Divide the round-trip distance by two.",[["Echo time (µs)",1000,1e-30,1e+30,false],["Sound speed (m/s)",343,1e-30,1e+30,false]],[["Distance (cm)","a*b/20000"]],([a,b,c,d,e,f])=>[a*b/20000])
+addTool("Sensors & instruments","Sensor calibration","Two-point linear scale with zero output at the first point.",[["Raw reading",500,-1000000000,1e+30,false],["Raw zero",100,-1000000000,1e+30,false],["Raw span point",900,-1000000000,1e+30,false],["Full scale",100,1e-30,1e+30,false]],[["Calibrated value","d*(a-b)/(c-b)"]],([a,b,c,d,e,f])=>[d*(a-b)/(c-b)])
+addTool("Sensors & instruments","Thermal resistance","Steady-state estimate with a single thermal path.",[["Loss (W)",2,1e-30,1e+30,false],["Ambient (°C)",25,-273,500,false],["Thermal resistance (K/W)",35,1e-30,1e+30,false]],[["Rise (K)","a*c"],["Junction (°C)","b+a*c"]],([a,b,c,d,e,f])=>[a*c,b+a*c])
+const cats=[...new Set(tools.map(t=>t[0]))]
+// Diagrams use the same base-unit values as the calculator.
+function instrument(id,v,res,fields,outs){
+ const [a,b,c,d,e,f]=v,[x,y,z]=res
+ const {sin,cos,PI,exp,atan,sqrt,abs,min,max,log10}=Math,T=2*PI
+ const ink='var(--text)',blue='var(--accent)',muted='var(--muted)',bg='var(--card)',green='var(--trace)'
+ let s='',title='Circuit diagram',note=''
+ const unit=l=>l.split(' (')[1]?.slice(0,-1)||''
+ const n=q=>String(+q.toPrecision(6)),val=i=>n(v[i])+' '+unit(fields[i][0]),out=(i=0)=>n(res[i])+' '+unit(outs[i][0])
+ function p(d,col=ink,w=2.3,fill='none'){s+='<path d="'+d+'" stroke="'+col+'" fill="'+fill+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round"/>'}
+ function txt(X,Y,msg,col=ink,size=15,width=150){
+ msg=String(msg);s+='<text x="'+X+'" y="'+Y+'" text-anchor="middle" style="fill:'+col+';font-size:'+size+'px" '+(msg.length*size*.56>width?'textLength="'+width+'" lengthAdjust="spacingAndGlyphs"':'')+'>'+msg+'</text>'
+ }
+ function circle(X,Y,r=4,col=ink,fill=col){s+='<circle cx="'+X+'" cy="'+Y+'" r="'+r+'" stroke="'+col+'" fill="'+fill+'" stroke-width="2"/>'}
+ function box(X,Y,W,H,line1,line2='',col=blue){
+ s+='<rect x="'+X+'" y="'+Y+'" width="'+W+'" height="'+H+'" rx="8" fill="'+bg+'" stroke="'+col+'" stroke-width="2"/>'
+ txt(X+W/2,Y+H/2+(line2?-5:5),line1,ink,15,W-10)
+ if(line2)txt(X+W/2,Y+H/2+15,line2,col,14,W-10)
+ }
+ function arrow(X,Y,U,V,col=blue){
+ const t=Math.atan2(V-Y,U-X)
+ p('M'+X+' '+Y+'L'+U+' '+V,col)
+ for(const h of [-.52,.52])p('M'+U+' '+V+'l'+(-10*cos(t+h))+' '+(-10*sin(t+h)),col)
+ }
+ function ground(X,Y){p('M'+X+' '+Y+'v8m-13 0h26m-21 6h16m-11 6h6')}
+ function part(X,Y,type,angle=0,col=ink){
+ const marks={R:'M-35 0h10l5 -9 10 18 10 -18 10 18 10 -18 5 9h10',C:'M-35 0h30m0 -17v34m10 -34v34m0 -17h30',L:'M-35 0h7q0 -21 14 0q0 -21 14 0q0 -21 14 0q0 -21 14 0h7',D:'M-35 0h23v-14L12 0l-24 14V0M12 -14v28m0 -14h23',S:'M-35 0h16l32 -17M19 0h16',B:'M-35 0h29m0 -16v32m12 -25v18m0 -9h29'}
+ s+='<g transform="translate('+X+' '+Y+') rotate('+angle+')">'
+ if(marks[type]){p('M-34 0H34',bg,5);p(marks[type],col)}
+ else{
+ circle(0,0,24,col,bg)
+ if(type==='AC')p('M-16 0q8 -21 16 0t16 0',blue)
+ else if(type==='DC')p('M-6 -9h12m-6 -6v12m-6 13h12',blue)
+ else if(type==='I')arrow(0,13,0,-13)
+ else txt(0,6,type,blue)
+ }
+ s+='</g>'
+ }
+ function loop(src,top,right,lv,lt,lr){
+ p('M78 105V48H191M261 48H331V94M331 164V209H78V153')
+ part(78,129,src);part(226,48,top);part(331,129,right,['M','V'].includes(right)?0:90)
+ txt(137,137,lv,blue,14,62);txt(226,24,lt);txt(395,134,lr,blue,15,108);ground(210,209)
+ }
+ function graph(name,horiz,vert,fn,second,low=0,high=1){
+ title=name
+ for(let i=0;i<=4;i++)p('M55 '+(45+i*39)+'H419M'+(55+i*91)+' 45V201','var(--border)',1)
+ p('M55 42V201H423',muted,1.4)
+ if(low<0)p('M55 '+(201+156*low/(high-low))+'H419',muted,1)
+ function trace(g,col){let line='';for(let j=0;j<=360;j++){
+ const q=g(j/360)
+ if(!Number.isFinite(q))continue
+ line+=(line?'L':'M')+(55+364*j/360).toFixed(2)+' '+(201-156*(max(low,min(high,q))-low)/(high-low)).toFixed(2)
+ }if(line)p(line,col,2.6)}
+ if(second)trace(second,green)
+ trace(fn,blue)
+ txt(230,26,vert,ink,16,393);txt(235,231,horiz,muted,15,398)
+ }
+ function blocks(heading,items){
+ title=heading
+ const w=126
+ items.forEach(([l,q],j)=>{if(j)arrow(140+(j-1)*153,122,163+(j-1)*153,122);box(12+153*j,85,w,74,l,q,j===2?green:blue)})
+ }
+ function starDelta(left,right){
+ title='Connection diagram'
+ const nodes=[[106,47],[34,183],[178,183]]
+ for(let j=0;j<3;j++){
+ const [X,Y]=nodes[j],[U,V]=nodes[(j+1)%3]
+ p('M'+X+' '+Y+'L'+U+' '+V)
+ part((X+U)/2,(Y+V)/2,'R',Math.atan2(V-Y,U-X)*180/PI)
+ p('M335 132L'+(X+229)+' '+Y)
+ part((335+X+229)/2,(132+Y)/2,'R',Math.atan2(Y-132,X+229-335)*180/PI)
+ circle(X,Y);circle(X+229,Y)
+ txt(X,Y+(j?23:-10),'ABC'[j]);txt(X+229,Y+(j?23:-10),'ABC'[j])
+ }
+ circle(335,132);txt(106,235,left,blue,15,216);txt(335,235,right,green,15,216)
+ }
+ switch(id){
+ case 11:case 12:case 113:{
+ const loaded=id!==11
+ p('M63 105V48H353V209H63V153M215 48V209')
+ part(63,129,loaded?'DC':'I')
+ if(loaded){part(136,48,'R');txt(136,25,val(1));if(id===113){part(215,129,'V');txt(215,85,'Ideal probe',muted)}}
+ if(id!==113){part(215,129,'R',90);txt(155,132,val(id===11?1:2),ink,14,88)}
+ part(353,129,'R',90);circle(215,48);circle(215,209)
+ txt(408,135,val(id===12?3:2),blue,14,85);txt(63,182,val(0),blue,14,105)
+ if(id===11){arrow(245,87,245,169);arrow(327,87,327,169);txt(221,237,'Branches  '+out()+'  /  '+out(1),blue,16,380)}
+ else{txt(323,30,'Vout  '+out(),blue,15,200);ground(215,209)}
+ break}
+ case 13:
+ title='Equivalent sources'
+ p('M38 103V54H183V197H38V151M264 103V54H424V197H264V151M343 54V197')
+ part(38,127,'DC');part(108,54,'R');part(183,127,'R',90)
+ part(264,127,'I');part(343,127,'R',90);part(424,127,'R',90)
+ circle(343,54);circle(343,197)
+ txt(110,29,'Thévenin');txt(342,29,'Norton')
+ txt(108,87,val(1),ink,14,90);txt(111,132,val(0),blue,14,75);txt(305,88,'Rₛ');txt(391,88,'Rₗ')
+ txt(112,230,'Load '+val(2),muted,15,193);txt(342,230,'Iₙ = '+out(),blue,15,195)
+ note='Both circuits use the same source resistance and load. Their load voltages match.';break
+ case 14:
+ loop('DC','R','R',val(0),val(1),out());arrow(110,48,155,48)
+ txt(223,104,'Matched load',muted);txt(223,163,out(1),blue)
+ break
+ case 15:
+ p('M38 102V26H350V222H38V150M150 26V222')
+ part(38,126,'DC');txt(75,183,val(0),blue,14,78)
+ for(let j=0;j<4;j++){let X=j<2?150:350,Y=j%2?174:76;part(X,Y,'R',90);txt(X+(j<2?-55:55),Y+5,val(j+1),ink,14,83)}
+ p('M150 124H350',blue);circle(150,124);circle(350,124);part(250,124,'V');txt(250,82,out(),blue);txt(187,114,'+');txt(314,114,'−');break
+ case 16:case 17:case 38:
+ starDelta(id===38?'Δ phase · '+out(1):'Δ AB · '+(id===16?val(0):out()),id===38?'Y phase · '+out():'Y A · '+(id===17?val(0):out()))
+ note='A, B and C identify the same terminals in both connections.';break
+ case 18:case 19:
+ title='Conductor model'
+ for(const Y of id===18?[125]:[81,174]){
+ p('M46 '+Y+'H414',muted,8);part(230,Y,'R',0,blue);arrow(Y===174?163:98,Y-20,Y===174?98:163,Y-20)
+ }
+ if(id===19){p('M46 81V174M414 81V174');part(46,127,'I');part(414,127,'R',90);txt(227,132,'Round trip · '+out(),blue,16,277)}
+ txt(225,28,'Length  '+val(1),ink,16,305);txt(230,226,id===18?'Area  '+val(2)+'  ·  '+out():'Cable loss  '+out(1),blue,16,360);break
+ case 20:graph('Charge accumulation','Time  0 → '+val(1),'Charge  0 → '+out(),t=>t);break
+ case 21:case 22:{
+ const kind=id===21?'C':'L'
+ p('M30 67H430M30 172H100V141H359V208H100V172M359 172H430')
+ for(let [X,Y] of [[145,67],[315,67],[230,141],[230,208]])part(X,Y,kind)
+ for(const Y of [67,172]){circle(30,Y);circle(430,Y)}
+ circle(100,172);circle(359,172);txt(230,26,'Series  ·  '+out(),blue,16,340)
+ txt(230,180,'Parallel  ·  '+out(1),green,15,220);txt(145,99,val(0));txt(315,99,val(1));break}
+ case 23:case 24:case 25:case 26:case 28:case 29:case 30:{
+ const cap=[23,25,28,30].includes(id)
+ p('M105 104V46H300V208H105V152');part(105,128,id===25||id===24?'I':id>=29?'AC':id===28?'V':'DC')
+ part(300,128,cap?'C':'L',90,blue)
+ txt(201,27,id===28?'Area  '+val(0):id>=29?'Frequency  '+val(0):id===24?'Inductor current  '+val(1):val(id===23?1:0),ink,15,320)
+ txt(367,134,id===28?'d = '+val(1):val(id>=29?1:id>=25?2:0),blue,15,124)
+ txt(210,235,outs[0][0].split(' (')[0]+'  ·  '+out(),blue,15,340)
+ if(id===23){p('M162 46H232',bg,6);part(197,46,'S');note='Stored energy at the specified instant. The switch isolates the source.'}
+ if(id===24){note='An ideal current source establishes the specified inductor current.'}
+ if(id===25||id===26)note='Ramp duration  '+val(1)
+ break}
+ case 27:loop('DC','R','L',val(2),val(0),val(1));txt(209,98,'At '+val(3),muted);txt(209,164,out(1),blue);break
+ case 31:case 32:case 33:
+ p('M70 103V55H378V205H70V151');part(70,127,'AC')
+ if(id!==32)part(147,55,'R')
+ part(285,55,'L');part(378,130,'C',90)
+ txt(147,27,id===32?'Ideal LC':val(id===31?1:2));txt(285,27,val(id===31?2:0))
+ txt(312,136,val(id===31?3:1));txt(211,107,id===31?'|Z|  '+out(1):id===32?'f₀  '+out():'Q  '+out(),blue)
+ txt(230,234,id===31?'Phase  '+out(2):id===33?'Bandwidth  '+out(1):'Resonance',muted,15,300);break
+ case 34:graph('Voltage waveform','Two cycles · DC offset '+val(1),'Peak AC '+val(0)+'  ·  Total RMS '+out(),t=>sin(2*T*t),()=>0,-1,1);break
+ case 35:case 36:{
+ title='Power triangle'
+ const q=id===35?b:a*sqrt(1/b**2-1),q2=id===35?q:a*sqrt(1/c**2-1)
+ const k=min(274/a,154/max(q,q2,1e-20)),X=62+a*k
+ p('M62 204H'+X);txt((62+X)/2,232,'P  '+val(0))
+ for(const [h,col] of id===35?[[q,blue]]:[[q,blue],[q2,green]])p('M62 204L'+X+' '+(204-k*h)+'V204',col)
+ txt(230,25,id===35?'S  '+out()+'   ·   '+out(2):'Correction  '+out(),blue,16,358);txt(X+53,151,n(q)+' kvar',ink,14,88)
+ if(id===36)note='Blue shows the initial load. Green shows the target.';break}
+ case 37:
+ title='Balanced phasors'
+ for(let j=0;j<3;j++){let t=T*j/3;arrow(142,123,142+88*cos(t),123-88*sin(t),[blue,green,ink][j]);txt(142+105*cos(t),128-105*sin(t),'ABC'[j])}
+ txt(340,81,'120° separation');txt(340,122,val(0)+' line');txt(340,163,out(),blue);break
+ case 39:case 40:case 48:
+ title='Magnetic coupling'
+ for(let j=0;j<2;j++){
+ const X=j?264:196
+ p('M'+(j?392:68)+' 45H'+X+'V202H'+(j?392:68))
+ part(X,123,'L',j?90:-90);circle(X+(j?16:-16),77,3)
+ txt(j?344:116,129,id===40?(j?'EMF':'Flux'):val(j),ink,14,106)
+ }
+ p('M224 65V181M236 65V181',muted,4)
+ txt(230,24,id===48?'Coupling k = '+c:id===40?val(1)+' turns · '+val(0):val(2)+' applied',ink,15,300)
+ txt(230,232,(id===48?'Mutual inductance  ':'Induced voltage  ')+out(),blue,16,350)
+ if(id===40)note='The marked winding has the specified turn count. The other winding represents magnetic excitation.'
+ break
+ case 41:case 42:case 43:case 44:case 45:{
+ if(id===45){loop('DC','R','M',val(0),val(2),'');txt(215,99,'Back EMF',muted);txt(214,165,out(),blue);break}
+ title='Rotating machine'
+ const count=id===41?min(a?b*2:2,16):4
+ circle(142,123,91,muted,bg);circle(142,123,58,blue,bg)
+ for(let j=0;j<count;j++){
+ const t=j*T/count
+ txt(142+74*cos(t),128+74*sin(t),j%2?'S':'N',j%2?green:blue,14)
+ }
+ circle(142,123,13,ink,bg);arrow(142,123,142+49*cos(id===42?-T*b/a:-.65),123+49*sin(id===42?-T*b/a:-.65))
+ p('M81 49A97 97 0 0 1 211 54l-15 -1m15 1-1 -15',green)
+ box(259,65,174,56,id===41?'Pole pairs':id===42?'Rotor speed':id===43?'Shaft speed':'Shaft output',id===41?n(b):id===44?val(0):val(1))
+ box(259,140,174,57,outs[0][0].split(' (')[0],out(),green)
+ note=id===41&&b>8?'Illustration limited to 16 poles. Calculations use the full count.':'Illustrative rotor position. The readouts show the calculated operating point.';break}
+ case 46:case 47:
+ title='Magnetic field'
+ if(id===47){for(let j=0;j<11;j++){const X=98+j*25;p('M'+X+' 59c-33 0 -33 128 0 128s33 -128 0 -128',muted)}}
+ else p('M177 36L280 57L280 212L177 190Z',muted,2,'var(--soft)')
+ for(let j=-2;j<=2;j++)arrow(56,122+22*j,407,122+22*j,blue)
+ txt(230,23,id===46?'Area  '+val(1):a+' turns   ·   '+val(1),ink,15,356)
+ txt(230,235,(id===46?'Flux  ':'Field  ')+out(),green,16,301);break
+ case 49:case 50:case 51:case 52:{
+ const boost=id===50,invert=id===51
+ p('M48 111V61H404V209H48V159M188 61V209M320 61V209')
+ part(48,135,'DC');part(115,61,boost?'L':'S')
+ part(188,135,boost?'S':invert?'L':'D',boost?90:-90)
+ part(254,61,boost||invert?'D':'L',invert?180:0)
+ part(320,135,'C',90);part(404,135,'R',90)
+ for(let X of [188,320]){circle(X,61);circle(X,209)}
+ txt(76,186,val(0));txt(114,26,boost?'L':'S · '+n(b)+'%')
+ txt(254,26,boost||invert?'D':id===52?val(2):'L')
+ txt(264,137,boost?'S':invert?'L':'D');txt(353,98,invert?'−':'+',blue);txt(353,185,invert?'+':'−',blue)
+ txt(355,32,id===52?'ΔI '+out():out(),blue,14,96)
+ txt(232,235,'Duty  '+n(b)+'%',blue)
+ p('M30 231H135',muted,4);p('M30 231H'+(30+b*1.05),blue,5)
+ note='Switch shown open. The output uses the average over a full switching period.';break}
+ case 53:
+ p('M55 96H406V190H55V96M224 96V190');part(55,143,'DC');part(406,143,'R',90)
+ box(150,66,148,61,'Regulator',out()+' heat');txt(70,65,val(0));txt(393,65,val(1),blue);ground(224,190);txt(315,146,val(2));break
+ case 54:{
+ p('M64 124L184 27L304 124L184 221Z M184 27H391V221H184')
+ for(let [X,Y,ang] of [[124,75,-39],[244,75,-141],[124,173,-141],[244,173,-39]])part(X,Y,'D',ang)
+ part(391,124,'R',90)
+ for(let X of [64,304]){circle(X,124);txt(X,107,'~',blue,20)}
+ txt(184,120,'AC input');txt(184,144,val(0),blue);txt(355,61,'+',blue);txt(355,195,'−',blue);txt(343,131,out(),blue,13,68)
+ note='Apply the AC input between the two ~ terminals. The load sees a fixed polarity.';break}
+ case 55:
+ p('M152 53H385V200H152M250 53V200')
+ box(28,36,127,181,'Bridge',val(1)+' AC')
+ part(250,126,'C',90);part(385,126,'R',90);circle(250,53);circle(250,200)
+ txt(202,94,val(2),ink,13,87);txt(330,129,val(0));txt(273,26,'Ripple  '+out(),blue,16,249);ground(250,200);break
+ case 56:loop('AC','D','R',val(0),'Diode',val(1));txt(221,171,'DC  '+out(),blue);break
+ case 57:case 58:
+ title='MOSFET switching'
+ p('M276 22V93H239M239 84V104M239 117V137M239 151V171M239 161H276V206M226 89V166M226 127H77M239 127H276V161M247 122L258 127L247 132')
+ ground(276,206);circle(276,22);circle(77,127)
+ txt(125,103,'Gate drive');txt(333,42,'Drain');txt(336,198,'Source')
+ if(id===57){txt(350,111,'Conduction',muted);txt(350,134,out(),blue);txt(120,175,'Switching',muted);txt(120,197,out(1),green)}
+ else{p('M161 127V206H276');part(161,169,'C',90);txt(97,176,val(0));txt(351,119,'Drive power');txt(351,142,out(),blue)}
+ break
+ case 59:
+ loop('DC','R','D',val(0),out(),val(1));arrow(350,114,376,88);arrow(360,129,386,103);txt(215,167,val(2),green);break
+ case 60:case 61:
+ p('M52 124H200M200 75V173M200 101L271 53V33M200 146L271 195V218');arrow(222,161,262,189,ink)
+ for(let [X,Y] of [[52,124],[271,33],[271,218]])circle(X,Y)
+ txt(110,103,id===60?'B · '+val(0):'Base');txt(353,52,'C · '+(id===60?out():val(0)),blue)
+ txt(352,207,id===60?'E · '+out(1):'Emitter',green)
+ txt(326,125,id===60?'β = '+b:'gm = '+out(),blue,15,170);break
+ case 62:case 63:case 91:{
+ const non=id===63
+ p('M191 71L315 140L191 209Z',ink,2,bg)
+ p('M315 140H412M351 140V34H157V111H191M157 111H42M191 170H100')
+ part(102,111,'R');part(251,34,id===91?'C':'R')
+ circle(157,111);circle(351,140);circle(412,140)
+ txt(210,116,'−');txt(210,176,'+')
+ ground(non?42:100,non?111:170)
+ txt(103,84,val(id===91?2:0),ink,14,114);txt(251,65,val(id===91?3:1))
+ txt(non?109:52,non?197:152,val(id===91?0:2),blue,14,95)
+ txt(369,177,id===91?'ΔV':'Output');txt(369,201,id===91?out():out(1),blue)
+ break}
+ case 64:graph('Closed-loop response','Frequency  0 → '+n(4*x)+' kHz','−3 dB at '+out(),t=>1/sqrt(1+16*t*t),()=>1/sqrt(2));break
+ case 65:graph('Maximum slope','Time  0 → '+n(1000/b)+' µs','Slope limit  '+out(),t=>sin(T*t),t=>cos(T*t),-1,1);note='Normalized voltage in blue and normalized slope in green.';break
+ case 66:case 67:{
+ const ast=id===66
+ box(218,59,134,129,'555 timer',out())
+ p('M115 24V211M115 24H290V59M290 188V211H115M115 142H218M352 125H422')
+ s+='<g transform="translate(115 54) scale(.72)">';part(0,0,'R',90);s+='</g>';if(ast){s+='<g transform="translate(115 112) scale(.72)">';part(0,0,'R',90);s+='</g>'}
+ part(115,176,'C',90)
+ p('M115 82H218');circle(115,82);circle(115,142)
+ txt(53,56,val(0),ink,14,83);txt(50,178,val(ast?2:1),ink,14,86)
+ if(ast)txt(51,116,val(1),ink,14,88)
+ txt(168,75,'DIS');txt(169,135,ast?'THR / TRIG':'THR');txt(386,113,'OUT');ground(290,211)
+ note=ast?'Timing network only. The threshold and trigger inputs share the capacitor node.':'Timing network only. A separate trigger starts the pulse.';break}
+ case 68:
+ title='Noise equivalent'
+ loop('AC','R','V','Noise',val(0),'');txt(221,101,'RMS noise');txt(213,166,out(),blue);note='Equivalent series noise source within the specified bandwidth.';break
+ case 69:case 70:{
+ const steps=2**b
+ graph('Quantization staircase','Input fraction of full scale  ·  0 to 1',b+' bits  ·  '+n(steps)+' levels',t=>min(steps-1,Math.floor(t*steps))/steps,t=>t)
+ const r=id===69?min(1,c/a):c/steps
+ circle(55+364*r,201-156*min(steps-1,Math.floor(r*steps))/steps,5,green)
+ note='The marker shows the selected '+(id===69?'input voltage. Output code '+n(y)+'.':'code. Analog output '+out()+'.');break}
+ case 71:case 72:case 73:case 74:{
+ title='Timing diagram'
+ if(id===74){
+ const w=366/(1+b+c+d)
+ for(let j=0;j<1+b+c+d;j++){
+ const data=j>0&&j<=b,parity=j===1+b&&c
+ box(46+j*w,84,w-2,64,j===0?'0':data?'D'+(j-1):parity?'P':'1','',data?blue:green)
+ }
+ txt(230,46,'UART frame · '+(1+b+c+d)+' bits',ink,16,375);txt(230,193,n(1e6*(1+b+c+d)/a)+' µs per frame',blue,16,385)
+ note='Start bit, data bits, optional parity and stop bits in transmission order.';break}
+ if(id===72){blocks('Counter chain',[['Clock',val(0)],['Prescaler','÷ '+n(b)],['Overflow',out(1)]]);txt(230,207,c+' bits · '+out(),blue,15,350);break}
+ const duty=id===73?b/100:.5,count=id===73?2:min(b,10)
+ graph(title,id===73?'Two periods  ·  '+n(2000/a)+' µs':count+' displayed cycles · '+out()+' each',id===73?'HIGH '+out()+'   /   LOW '+out(1):'Total duration  '+out(1),t=>(count*t)%1<duty?1:0,null,-.15,1.15)
+ break}
+ case 75:graph('Bus pull-up response','Time  0 → '+n(4*a*b)+' ns','30–70% rise  ·  '+out(),t=>1-exp(-4*t));for(let h of [.3,.7])circle(55-91*ln(1-h),201-156*h,4,green);break
+ case 76:blocks('Memory organization',[['Address',a+' bits'],['Words',out()],['Storage',out(1)]]);txt(230,199,b+' bits per word',blue);break
+ case 77:
+ p('M139 23V209M139 117H336V209M139 209H336');part(139,69,'S');part(139,163,'S');part(336,163,'C',90);ground(230,209);circle(139,117)
+ txt(78,26,val(2));txt(60,73,'PMOS');txt(60,171,'NMOS');txt(392,166,val(1),blue,14,81);txt(268,94,'Load');txt(302,46,out(),blue);note='Complementary switches charge and discharge the load on alternate transitions.';break
+ case 78:case 80:{
+ const freq=id===80?x:a,span=8/b
+ graph('Sampling diagram','Eight sample intervals  ·  '+n(1000*span)+' ms',id===80?'Folded tone  '+out():'Nyquist limit  '+out(),t=>cos(T*t*span*freq),null,-1.2,1.2)
+ for(let j=0;j<=8;j++)circle(55+45.5*j,123-65*cos(T*j*a/b),4,green)
+ note='Green dots are samples.'+(a>b/2&&id===78?' The input exceeds the Nyquist limit.':'')+(id===80?' Blue shows the folded signal.':'');break}
+ case 79:
+ title='Frequency bins'
+ p('M38 181H424',muted)
+ for(let i=0;i<=min(7,b-1);i++){
+ const X=49+i*50
+ p('M'+X+' 181V83',blue);circle(X,83,4,blue)
+ txt(X,204,'k'+i,muted)
+ }
+ txt(230,33,'Bin spacing  '+out(),blue,16,332);txt(230,234,'Record duration  '+out(1),muted,15,330)
+ note='Bin positions only. Heights do not represent a measured spectrum.';break
+ case 81:graph('Phase comparison','Two periods · delay '+val(1),'Lag  '+out(),t=>sin(T*2*t),t=>sin(T*2*t-x*PI/180),-1,1);note='Blue is the reference. Green is delayed.';break
+ case 82:case 85:{
+ const db=x,ratio=10**(-db/20),scale=max(1,ratio)
+ graph('Relative signal levels','Illustrative traces · normalized amplitude','SNR  '+out(),t=>sin(2*T*t)/scale,t=>ratio*sin(23*T*t)/scale,-1,1)
+ note='Green represents an equal-power interference tone for comparison, not a random noise record.';break}
+ case 83:{
+ title='Harmonic spectrum'
+ const high=max(a,b,c)
+ p('M40 197H420',muted)
+ for(let j=0;j<3;j++){
+ const X=112+118*j,Y=197-130*v[j]/high
+ if(v[j])p('M'+X+' 196V'+Y,j?green:blue,16)
+ txt(X,Y-17,val(j),ink,14,102);txt(X,222,['f','2f','3f'][j])
+ }txt(230,24,'THD  '+out(),blue);break}
+ case 84:graph('Band-pass magnitude','Log frequency · '+val(0)+' to '+val(1),'Centre  '+out()+'  ·  Q '+out(2),t=>{let r=Math.pow(b/a,t-.5);return 1/sqrt(1+(z*(r-1/r))**2)},()=>1/sqrt(2));break
+ case 86:graph('Moving-average magnitude','Frequency  0 → '+n(min(b/2,3*x))+' Hz','First null  '+out(),t=>{const w=PI*t*min(.5,3/a);return w?abs(sin(a*w)/(a*sin(w))):1});break
+ case 87:case 92:{
+ const tau=id===87?a:1/a
+ graph('Normalized step response','Time  0 → '+n(5*tau)+' s','Time constant  '+n(tau)+' s',t=>1-exp(-5*t))
+ if(id===87){if(b<=5*a)circle(55+364*b/(5*a),201-156*(1-exp(-b/a)),4,green)
+ note='At '+val(1)+', output = '+n(x)+(b>5*a?' (beyond the plotted window).':'')}
+ break}
+ case 88:case 89:{
+ const damping=id===88?x:a,omega=id===88?1:b,q=sqrt(1-damping*damping),end=min(40,7/damping)
+ graph('Second-order step',id===88?'Normalized time  ·  ωₙt':'Time  0 → '+n(end/omega)+' s','Overshoot  '+(id===88?val(0):out()),t=>1-exp(-damping*t*end)*(cos(q*t*end)+damping/q*sin(q*t*end)),()=>1,0,2)
+ break}
+ case 90:
+ title='Negative feedback'
+ arrow(23,77,70,77);circle(90,77,19,ink,bg);txt(90,82,'Σ');txt(63,62,'+');txt(109,110,'−')
+ arrow(110,77,169,77);box(170,49,118,56,'Forward',n(a));arrow(289,77,431,77)
+ p('M359 77V184H291');circle(359,77);box(170,156,121,56,'Feedback',n(b),green);p('M170 184H90');arrow(90,184,90,97);txt(350,39,'Gain  '+out(),blue);break
+ case 93:
+ graph('Travelling wave','Distance  0 → '+out(),'One wavelength · '+val(0),t=>sin(T*t),null,-1,1);circle(146,45,4,green);note='The green marker is a quarter wavelength at '+out(1)+'.';break
+ case 94:case 95:case 97:
+ title='Radio link'
+ for(const X of [80,378]){
+ p('M'+X+' 182V63l-23 -30m23 30 23 -30M'+(X-20)+' 182h40')
+ }
+ for(let j=0;j<3;j++)p('M'+(112+j*17)+' '+(70-j*8)+'q'+(20+j*9)+' '+(28+j*8)+' 0 '+(56+16*j),blue)
+ arrow(194,98,334,98,green)
+ txt(244,63,id===94?val(0):id===95?val(3):val(0),blue)
+ txt(80,209,id===95?val(0):'Tx');txt(378,209,id===95?out():'Rx',green)
+ txt(229,157,id===94?'Loss  '+out():id===95?'Other loss  '+val(4):'Limit  '+out(),blue,16,241)
+ txt(229,225,id===94?val(1):id===95?'Gains  '+val(1)+' / '+val(2):'SNR  '+val(1),muted,14,210);break
+ case 96:graph('Standing wave envelope','Position  0 → 1 wavelength','VSWR  '+out(1),t=>sqrt(max(0,1+x*x+2*(a-b)/(a+b)*cos(2*T*t))),null,0,2);break
+ case 98:
+ title='FM bandwidth'
+ p('M35 164H423',muted);p('M230 164V53',blue,4)
+ for(let j of [78,382])p('M'+j+' 67V180',green)
+ arrow(86,110,374,110);arrow(374,110,86,110)
+ txt(230,28,'Carson bandwidth  '+out(),blue,16,346)
+ txt(78,208,'−'+n(x/2)+' kHz');txt(230,208,'Carrier');txt(382,208,'+'+n(x/2)+' kHz');break
+ case 99:case 100:
+ blocks('Logarithmic power scale',id===99?[['RF level',val(0)],['Reference','1 mW'],['Power',out(1)]]:[['Power',val(0)],['Reference','1 mW'],['RF level',out()]]);break
+ case 101:{
+ title='Battery topology'
+ const cols=min(c,4),rows=min(d,4)
+ p('M60 44V192M400 44V192');txt(60,27,'+');txt(400,27,'−')
+ for(let j=0;j<rows;j++){
+ const Y=rows===1?112:48+139*j/(rows-1)
+ p('M60 '+Y+'H400')
+ for(let i=0;i<cols;i++)part(60+340*(i+.5)/cols,Y,'B',0,blue)
+ circle(60,Y);circle(400,Y)
+ }
+ txt(230,229,c+'S '+d+'P  ·  '+out()+'  ·  '+out(1),blue,16,398)
+ if(c>4||d>4)note='Showing at most four cells per row and four rows. Totals include the full pack.';break}
+ case 102:case 103:case 105:case 106:{
+ const isEnergy=id===106
+ graph(isEnergy?'Accumulated energy':'Remaining capacity',id===105?'Distance  0 → '+out():id===106?'Time  0 → '+n(b*c)+' h':'Runtime  0 → '+out(id===103?1:0),isEnergy?'Energy  0 → '+out():'Available  '+(id===102?n(a*c/100)+' Wh':val(0))+' → 0',t=>isEnergy?t:1-t)
+ break}
+ case 104:
+ title='PV system'
+ circle(66,44,17,green,bg);for(let j=0;j<8;j++)p('M'+(66+24*cos(j*T/8))+' '+(44+24*sin(j*T/8))+'l'+8*cos(j*T/8)+' '+8*sin(j*T/8),green)
+ for(let i=0;i<=4;i++)p('M'+(37+27*i)+' 91v84M37 '+(91+i*21)+'h108',blue)
+ arrow(146,133,192,133);box(195,101,104,64,'Yield',val(2));arrow(299,133,328,133);box(330,101,114,64,'Per day',out(),green)
+ txt(94,203,val(0));txt(215,50,n(b)+' peak sun hours',ink,15,210);break
+ case 107:
+ title='Wind turbine'
+ circle(259,113,88,muted,bg);p('M259 115V224m-31 0h62')
+ for(let j=0;j<3;j++){
+ const t=j*T/3-.9
+ p('M259 113L'+(259+79*cos(t))+' '+(113+79*sin(t))+'l'+(-18*sin(t)-36*cos(t))+' '+(18*cos(t)-36*sin(t))+'Z',blue,2,'var(--soft)')
+ }
+ circle(259,113,8,blue,bg)
+ for(let j=0;j<3;j++)arrow(33,82+j*32,138,82+j*32,green)
+ txt(88,50,val(1));txt(390,73,'r = '+val(0),ink,14,118);txt(388,167,out(),blue,14,120);break
+ case 108:case 109:case 110:
+ title='Resistive sensor'
+ p('M129 61H329V184H129Z');part(129,123,'Ω');part(329,122,'R',90);arrow(290,156,369,88)
+ txt(228,34,id===110?'ΔR  '+val(0):'Measured  '+val(0))
+ txt(229,122,id===108?'NTC':id===109?'RTD':'Gauge',blue)
+ txt(228,222,out(),green,18,340);break
+ case 111:case 118:{
+ const r=id===111?(a-4)/16:(a-b)/(c-b)
+ title='Calibration line'
+ graph(title,id===111?'4 mA → 20 mA':n(b)+' → '+n(c),id===111?n(b)+' → '+n(c):'0 → '+n(d),t=>t)
+ if(r>=0&&r<=1)circle(55+364*r,201-156*r,6,green)
+ note=(r<0||r>1?'Outside the calibrated span. ':'')+'Reading '+n(a)+' maps to '+n(x)+'.';break}
+ case 112:
+ p('M40 137H420M127 137V52H333V137')
+ part(230,137,'R');part(230,52,'V');circle(127,137);circle(333,137)
+ arrow(43,113,110,113);txt(112,28,val(0),blue);txt(230,177,val(1));txt(230,220,'Line current  '+out(),green,16,350);break
+ case 114:
+ graph('Scope step response','Time  0 → '+n(2*x)+' ns','10–90% time  '+out(),t=>1-exp(-2*ln(9)*t))
+ for(let h of [.1,.9])circle(55-364*ln(1-h)/(2*ln(9)),201-156*h,4,green);break
+ case 115:{
+ title='Measurement comparison'
+ const m=max(abs(a),b)
+ for(let j=0;j<2;j++){const Y=94+j*70;txt(225,Y-22,(j?'Reference  ':'Measured  ')+n(v[j]));p('M47 '+Y+'H413','var(--border)',5);p('M230 '+Y+'h'+178*v[j]/m,j?green:blue,8)}
+ txt(230,222,'Absolute error  '+out(),blue,16,330);break}
+ case 116:{
+ title='Encoder disc'
+ circle(130,119,88,ink,bg);circle(130,119,15,blue)
+ const marks=min(36,b)
+ for(let j=0;j<marks;j++){const t=T*j/marks;p('M'+(130+60*cos(t))+' '+(119+60*sin(t))+'l'+21*cos(t)+' '+21*sin(t),blue,4)}
+ box(195,98,59,42,'Pick-up');arrow(254,119,295,119);box(298,89,141,61,'Speed',out(),green)
+ txt(131,231,b+' pulses/rev',muted,14,214)
+ if(b>36)note='Marks are illustrative. Speed uses the entered pulse count.';break}
+ case 117:
+ title='Echo path'
+ box(23,66,107,113,'Sensor',val(0));p('M395 38V210',muted,8);arrow(130,88,382,88);arrow(382,158,130,158,green)
+ txt(257,67,'Transmit');txt(257,184,'Return');txt(257,128,out(),blue,18);txt(395,24,'Target');break
+ case 119:
+ title='Thermal equivalent circuit'
+ p('M78 126H382');part(229,126,'R');circle(78,126,6,blue);circle(382,126,6,green)
+ txt(80,97,'Junction');txt(381,97,'Ambient');txt(80,162,out(1),blue);txt(381,162,val(1),green)
+ txt(230,166,val(2));arrow(154,63,308,63);txt(230,42,'Heat  '+val(0));txt(230,221,'Rise  '+out(),blue);break
+ default:throw Error('Missing diagram '+id)
+ }
+ return {title,note,svg:'<svg class="instrument" viewBox="0 0 460 252" role="img" aria-label="'+tools[id][1]+' — '+title+'">'+s+'</svg>'}
+}
+function changeValue(direction){
+ const i=Number($('targetField').value),field=tools[current][3][i],el=$('inputs').children[i].querySelector('input')
+ const [,initial,min,max,integer]=field,scale=Number(el.dataset.scale||1)
+ const value=el.valueAsNumber*scale,delta=integer?1:(Math.abs(value)||Math.abs(initial)||1)*.1
+ return {el,value,next:Math.min(max,Math.max(min,value+direction*delta)),scale}
+}
+function adjust(direction){
+ const {el,next,scale}=changeValue(direction)
+ el.value=Number((next/scale).toPrecision(13))
+ update()
+}
+function refreshTune(){
+ for(const [id,dir] of [['less',-1],['more',1]]){
+ const {value,next,el,scale}=changeValue(dir)
+ $(id).disabled=value===next
+ $(id).title=(dir<0?'Decrease':'Increase')+' to '+fmt(next/scale)+' '+(el.parentElement.querySelector('select')?.value||'')
+ }
+}
+function syncLarge(){
+ $('largeArt').innerHTML=$('art').innerHTML+$('meters').outerHTML.replace('id="meters"','class="largeMeters"')
+ $('largeNote').textContent=$('caption').textContent
+ $('bigField').innerHTML=$('targetField').innerHTML
+ $('bigField').value=$('targetField').value
+ for(const [dest,src] of [['upLarge','more'],['downLarge','less']]){
+  $(dest).disabled=$(src).disabled;$(dest).title=$(src).title
+ }
+ const i=+$('bigField').value
+ $('bigMessage').textContent=$('pairs').children[i].innerText.replaceAll('\n','  ')
+}
+$('bigField').onchange=()=>{$('targetField').value=$('bigField').value;refreshTune();syncLarge()}
+for(const [id,dir] of [['upLarge',1],['downLarge',-1]])$(id).onclick=()=>{
+ const {el}=changeValue(dir),old=el.value
+ adjust(dir)
+ if($('diagram').hidden){let error=$('screen').textContent;el.value=old;update();syncLarge();$('bigMessage').textContent=error}
+ else syncLarge()
+}
+$('closeDrawing').onclick=()=>$('large').close()
+const guides=[["A voltage divider samples a fraction of a supply using two resistors in series. Both carry the same current, so the larger resistor takes the larger share of the voltage.","A sensor input connected across the lower resistor draws extra current. Compare the unloaded result with the loaded divider before choosing resistor values.",[12,113]],["Ohm’s law relates the voltage across a resistor to the current through it. A straight line through the origin on a voltage–current plot indicates constant resistance.","The power result tells you how rapidly electrical energy becomes heat. A diode or a hot filament cannot generally be described by one fixed resistance over its full range.",[2,18]],["A series network gives charge one path through every resistor. A parallel network provides several paths between the same two nodes, so each branch sees the same voltage.","A quick check is that the series result must exceed either resistance. The parallel result must be smaller than the smaller branch resistance.",[11,16]],["The colour code identifies resistance without printing tiny numerals on the component. In a four-band code the first two colours give digits, the third scales the number and the last specifies tolerance.","Read from the end opposite the separated tolerance band. Gold as the final band means a nominal 1 kΩ resistor may measure from 950 Ω to 1,050 Ω.",[2,115]],["In a sinusoidal AC circuit, voltage and current can reach their peaks at different times. Real power describes average energy transfer, while reactive power describes energy exchanged with electric and magnetic fields.","A motor may draw substantial RMS current even when its real power is modest. This model assumes a lagging sinusoidal load and excludes distortion from harmonics.",[35,36]],["A capacitor changes voltage as charge moves through the resistor. Each time constant removes the same fraction of the remaining difference between the present and final voltages.","After one time constant a charging capacitor reaches about 63.2% of its final voltage. After five it reaches about 99.3%, a useful settling estimate for a simple RC circuit.",[7,27]],["A waveform describes how a signal varies with time. Amplitude scales its excursions, phase moves the pattern relative to a time reference and DC offset moves the entire trace vertically.","Compare signals at equal amplitude to see why RMS depends on shape. The 3D view shows shifted copies of the signal along a phase axis. The exponential and chirp presets repeat at the reference interval.",[34,73,83]],["An RC filter uses a capacitor’s frequency-dependent opposition to current. Taking the output across the capacitor produces a low-pass response. Taking it across the resistor produces a high-pass response.","At cutoff the voltage magnitude is about 70.7% of the passband value, or −3.01 dB. A source resistance or a load can move that corner.",[30,84]],["A positional number system assigns each digit a weight equal to a power of its base. Binary uses powers of two, while hexadecimal groups four binary digits into one symbol.","Embedded engineers often use hexadecimal to read registers. The pattern 1111 0000 represents F0 in hexadecimal and 240 as an unsigned decimal value. Signed interpretation needs a specified word length.",[76,70]],["Logic gates map binary inputs to a binary output. A truth table lists every possible input combination, making it useful for checking a digital design before building it.","XOR goes high when two inputs differ, which makes it the sum bit of a half adder. Actual hardware also has voltage thresholds and propagation delay.",[10,77]],["Boolean simplification finds a shorter expression that preserves every output of the truth table. When two high rows differ in just one variable, that variable can be eliminated from their combined term.","For example, ¬AB and AB together reduce to B. A two-input truth table has four rows and therefore sixteen possible output patterns.",[9,77]],["A current divider splits a known total current among parallel branches. Equal branch voltages mean the lower resistance carries more current.","Add both branch currents to recover the source current. Doubling both resistances preserves the split if the total supplied current remains fixed.",[2,13]],["A load changes a divider because it supplies another path from the output to ground. The lower arm becomes the parallel combination of the load and the lower resistor.","A high input resistance disturbs the divider less. This is why the same divider can give different readings on two meters.",[0,113]],["Thévenin and Norton models describe the same linear two-terminal network. One uses an ideal voltage source in series with resistance, the other a current source in parallel with that resistance.","The two models deliver the same voltage and current to an external load. Their internal branch currents need not match. The Norton current is the theoretical short-circuit current.",[14,12]],["The load receiving maximum power from a resistive source equals its internal resistance. Smaller loads draw more current but develop less voltage.","At this operating point half the power is dissipated inside the source. Maximum power transfer and maximum efficiency are different design goals.",[13,53]],["A Wheatstone bridge compares the midpoint voltages of two dividers. Matching resistance ratios balance the bridge, giving zero differential output even with a nonzero supply.","A strain gauge changes one arm slightly. Near balance its small change appears as a differential voltage that an instrumentation amplifier can measure.",[110,0]],["A delta has one resistor between each pair of external terminals. Its equivalent star has a central node and preserves the resistance measured between any two terminals with the third open.","For three identical delta resistors, every star arm is one third of a delta side. This can turn a bridge network into simple series and parallel combinations.",[17,15]],["A star has three arms meeting at a common point. Removing that point and connecting each pair of terminals directly gives the equivalent delta network.","The opposite star arm appears in the denominator for each delta side. For equal arms the delta resistance is three times the star resistance.",[16,38]],["Resistance depends on both material and geometry. Increasing the length extends the path for charge, while a larger cross-section provides more conducting area.","Resistivity depends on temperature. The area here is the conducting metal cross-section in square millimetres, excluding insulation.",[19,109]],["A DC circuit loses voltage in both the outgoing and return conductors. The same current flows through both, so their resistances add.","At fixed resistance, doubling the current doubles the voltage drop and quadruples the heating loss. Actual conductor selection also depends on installation and temperature.",[18,112]],["Electric current measures the rate at which charge crosses a point. With constant current, the area under a current–time graph is a rectangle whose area is charge.","One ampere-hour equals 3,600 coulombs. Converting charge into energy also requires the voltage, which can change during battery discharge.",[101,103]],["Capacitors in parallel store charge at the same voltage, so capacitances add. Ideal series capacitors carry equal charge and divide voltage inversely with capacitance.","The smaller series capacitor sees the larger voltage in the ideal case. Leakage and initial charge can alter voltage sharing in real banks.",[23,25]],["Inductors store energy in a magnetic field. For independent coils, series inductance adds and parallel inductance follows the reciprocal rule.","Nearby coils may share flux. Then mutual inductance and winding orientation affect the equivalent value, even if neither individual inductance changes.",[24,48]],["Charging a capacitor builds an electric field. Because the voltage rises as charge is added, the average charging voltage from zero is half the final voltage for a linear capacitor.","Doubling voltage at fixed capacitance stores four times the energy. Charge only doubles, which illustrates the difference between coulombs and joules.",[21,28]],["A current in an inductor creates a magnetic field. Stored energy depends on the square of current for a constant inductance.","A switching converter transfers this energy between parts of a circuit. Core saturation changes inductance and limits the accuracy of the linear model.",[26,52]],["A capacitor supplied with constant current accumulates equal amounts of charge in equal time intervals. Its voltage therefore rises along a straight line.","This mechanism produces ramps in timing circuits. A resistor-fed capacitor follows an exponential curve instead because its charging current decreases.",[5,66]],["An ideal inductor under constant voltage changes current at a constant rate. The polarity across the winding determines whether current rises or falls.","A buck converter alternates between positive and negative inductor voltages. In periodic steady state the net change in current over a complete cycle is zero.",[27,52]],["An inductor resists an abrupt change in current. After a DC voltage step, current approaches a final value set by the resistance as the inductor voltage falls.","A larger inductance slows the response. More series resistance shortens the time constant but also reduces the final current.",[5,24]],["Parallel conductive plates separated by a dielectric store equal and opposite charges. Increasing overlap area or dielectric permittivity increases capacitance.","The inverse dependence on spacing is useful for displacement sensors. Edge fields become important when the gap is large compared with the plate dimensions.",[23,30]],["Inductive reactance describes the voltage needed to sustain alternating current in an ideal coil. Voltage leads current by a quarter cycle.","At twice the frequency the reactance doubles. A real winding also contributes resistance and parasitic capacitance.",[31,47]],["Capacitive reactance describes a capacitor’s opposition to alternating current. Current leads voltage by a quarter cycle, giving a negative imaginary impedance.","The calculator displays the positive magnitude. At twice the frequency this magnitude halves, which explains why a capacitor can bypass high-frequency signals.",[7,31]],["In a series RLC circuit the same current passes through all three elements. Inductive and capacitive voltage drops oppose each other, leaving a net reactance in quadrature with the resistive voltage.","At resonance the net reactance vanishes. Impedance then equals the series resistance, even though the individual coil and capacitor voltages can be large.",[32,33]],["An LC resonator exchanges energy between the capacitor’s electric field and the inductor’s magnetic field. Their reactance magnitudes are equal at the natural frequency.","Increasing either component lowers the frequency. Real resistance removes energy on each cycle and limits how sharp a resonance can be.",[31,33]],["Quality factor describes the sharpness of resonance relative to its centre frequency. In a series resonator the resistance represents the damping loss.","Use total series resistance, including coil and source losses. A higher Q gives a narrower half-power bandwidth and a longer ring-down.",[32,84]],["Root mean square voltage describes the equivalent DC heating effect in a resistor. Squaring the waveform prevents positive and negative halves from cancelling.","The familiar peak divided by √2 rule applies to a zero-offset sine. A DC offset contributes its own mean-square term.",[6,4]],["The power triangle represents real and reactive power as perpendicular components of apparent power. Its angle is the phase difference for sinusoidal voltage and current.","The ratio of real to apparent power is the power factor. A smaller angle means less current is needed to transfer the same real power at fixed voltage.",[4,36]],["A lagging load draws reactive current as well as real power. Capacitive compensation can supply part of that reactive demand locally.","This result is the difference in reactive demand between the starting and target conditions. Harmonics, load variation and resonance require separate assessment.",[35,37]],["Balanced three-phase voltages are spaced by 120 electrical degrees. Their combined real power can be expressed using line-to-line voltage and line current.","Using a phase-to-neutral voltage in place of line voltage changes the result by a factor of √3. For an unbalanced load, calculate each phase separately.",[38,44]],["A star connection joins one end of each winding at a common point. A delta connects windings end to end in a closed loop.","The √3 factor comes from subtracting phasors 120° apart. In star the line voltage exceeds winding voltage, while in delta the line current exceeds winding current.",[37,41]],["A transformer transfers energy between windings through changing magnetic flux. Windings on the same ideal core share the same induced volts per turn.","A step-down transformer reduces voltage while increasing the available current at equal apparent power. Copper loss, core loss and leakage cause real terminal voltages to differ.",[40,48]],["Faraday’s law relates induced voltage to the rate of change of magnetic flux linkage. For sinusoidal flux the RMS conversion gives the factor 4.44.","Flux here is the peak flux through the winding in webers after unit conversion. Flux density in tesla must first be multiplied by effective core area.",[39,46]],["Alternating stator currents create a rotating magnetic field. One electrical cycle moves that field through one pole pair, so more pole pairs mean fewer mechanical revolutions per second.","A four-pole machine has two pole pairs. At 50 Hz its field turns at 1,500 rpm. An induction motor under load normally runs below this speed.",[42,37]],["Slip measures the speed difference between the rotating stator field and rotor relative to field speed. This relative motion induces rotor currents.","At standstill slip is one. At synchronous speed the ideal rotor frequency is zero. Above synchronous speed the slip becomes negative, consistent with generating operation.",[41,43]],["Mechanical shaft power equals torque multiplied by angular velocity. Converting revolutions per minute into radians per second introduces the factor 2π/60.","At a fixed power a slower shaft must deliver more torque. The equation cannot determine starting torque at zero speed.",[44,45]],["Motor efficiency compares useful mechanical output with electrical input. The difference includes copper, magnetic, friction and ventilation losses.","Efficiency changes with load and speed. Use a value for the expected operating point when estimating input power or energy consumption.",[37,43]],["A rotating DC motor generates a voltage that opposes its supply. This back EMF grows with speed for a fixed magnetic field.","At standstill back EMF is zero. The armature resistance and drive electronics then strongly influence current. This steady-state model omits winding transients.",[27,43]],["Magnetic flux measures the field crossing an area. A uniform field perpendicular to the surface contributes its full magnitude to the flux.","For a tilted surface only the component normal to it counts. Transformer calculations use the flux linking each winding turn.",[40,47]],["Each turn of a solenoid contributes magnetic field along its axis. In a long air-core coil the field depends primarily on current and turns per unit length.","The field weakens near the ends. A ferromagnetic core adds permeability, saturation and hysteresis that the air-core equation leaves out.",[46,48]],["Mutual inductance measures how much flux from one winding links another. The coupling coefficient compares this shared flux with ideal coupling.","A coefficient near one describes tightly coupled windings. The dot convention determines the relative polarity of induced voltages. This calculator reports magnitude.",[22,39]],["A buck converter reduces a DC voltage by switching the input into an inductor. The output capacitor smooths the voltage while inductor current continues between switch transitions.","In ideal continuous conduction the average inductor voltage over one cycle is zero. This makes the output proportional to duty cycle. Light-load operation can follow a different relationship.",[52,73]],["A boost converter stores energy in an inductor while the switch conducts. When the switch opens, the source and inductor together deliver energy to the output.","The ideal equation grows sharply as duty approaches 100%. Losses, switch limits and winding resistance prevent this unlimited gain in real hardware.",[49,51]],["The inverting buck-boost stores energy in an inductor and releases it into an output of opposite polarity. Its voltage magnitude can be smaller or larger than the input.","At 50% duty the ideal magnitude equals the input. The minus sign identifies polarity relative to the common reference.",[49,50]],["During the on interval of a buck converter the difference between input and output appears across the inductor. This voltage produces the rising part of the current ripple.","For the same operating point a larger inductor or higher switching frequency reduces the peak-to-peak ripple. If the current reaches zero, the continuous-conduction approximation may fail.",[26,49]],["A linear regulator controls its output by dropping excess voltage across a pass device. At equal input and output current, the voltage difference determines heat dissipation.","A large input-to-output voltage difference can make thermal limits important even at modest current. The model excludes dropout and quiescent current.",[119,49]],["A bridge rectifier routes both halves of an AC waveform through the load in the same direction. Two diodes conduct on each half cycle.","The calculated voltage is the available peak after two assumed diode drops. A loaded smoothing capacitor discharges between peaks, reducing average output.",[55,56]],["A reservoir capacitor stores charge near each rectified peak and supplies the load between peaks. Its voltage falls as charge leaves the capacitor.","A full-wave bridge replenishes the capacitor twice per line cycle. The estimate assumes nearly constant load current and a short recharge interval.",[54,25]],["An ideal half-wave rectifier passes one polarity of a sine wave and blocks the other. Its output has a positive mean and a significant alternating component.","Average voltage describes the DC component. RMS voltage determines heating in a resistive load. The two values differ because the waveform is pulsed.",[54,34]],["A conducting MOSFET dissipates power in its channel resistance. During switching, simultaneous voltage and current produce additional energy loss on each transition.","Use the device RMS current over the whole cycle for conduction loss. The transition estimate omits effects such as reverse recovery and capacitive switching energy.",[58,119]],["A MOSFET gate draws charge as its voltage changes. A driver repeatedly supplies that charge even though steady gate current is small.","Average drive demand increases with switching frequency. Peak current during a transition may be much higher than the average shown here.",[57,77]],["An LED has a nonlinear current–voltage curve. A series resistor drops the part of the supply voltage left after the LED forward drop.","Forward voltage changes with current, temperature and device variation. The result is an ideal resistance at the selected operating point, before choosing a standard value.",[1,3]],["In forward-active operation a bipolar transistor’s collector current is approximately the base current multiplied by its DC gain. Emitter current is the sum of both currents.","Gain varies between devices and operating points. If the collector circuit cannot supply the calculated current, the transistor can enter saturation.",[61,62]],["Transconductance is the local slope of collector current against base–emitter voltage. It describes how a small input voltage change becomes an output current change.","For a bipolar transistor the slope increases with bias current. The reciprocal shown is the intrinsic small-signal emitter resistance approximation.",[60,68]],["An inverting amplifier sends input current through a resistor into a feedback summing node. With strong negative feedback the node stays close to the non-inverting input potential.","The resistance ratio sets the magnitude and the minus sign indicates inversion. Supply rails and output current limit the actual output swing.",[63,64]],["A non-inverting amplifier feeds a fraction of its output back to the inverting input. The amplifier adjusts its output until both input potentials nearly agree.","Its ideal gain is at least one. A unity-gain buffer is useful when a sensor would otherwise be loaded by a low-resistance circuit.",[62,113]],["Many compensated op-amps trade closed-loop bandwidth for gain. In the dominant-pole region their noise gain multiplied by bandwidth is approximately constant.","For an inverting stage, noise gain is one plus the feedback-to-input resistor ratio. Signal gain magnitude alone would overestimate the bandwidth.",[62,65]],["Slew rate limits how quickly an amplifier output can change. A sine wave has its steepest slope at a zero crossing, where the required speed is proportional to both amplitude and frequency.","A large sine wave may distort even inside the small-signal bandwidth. Compare the required slope with the amplifier’s available large-signal response.",[64,6]],["In astable mode the 555 repeatedly charges and discharges a timing capacitor between approximately one third and two thirds of the supply. The output switches at those thresholds.","In the standard network the capacitor charges through both resistors and discharges through the second. This makes the high interval longer than the low interval.",[67,73]],["A monostable timer creates a single output pulse after a trigger. The capacitor charges toward the supply until it reaches roughly two thirds of that supply.","The charging law gives a pulse width of ln(3) times RC, often rounded to 1.1 RC. Timing capacitor leakage matters for long delays.",[66,5]],["Random thermal motion of charge carriers creates voltage fluctuations across a resistor. The RMS noise voltage depends on absolute temperature, resistance and noise bandwidth.","Four times the bandwidth gives twice the RMS noise voltage. An amplifier also has its own noise sources, which are outside this resistor-only model.",[82,85]],["An analog-to-digital converter divides its input span into discrete intervals. An N-bit converter has 2ᴺ codes, starting at zero and ending at 2ᴺ − 1.","This model rounds down to the containing interval and clips at the highest code. Actual ADCs also have offset, gain and linearity errors.",[70,85]],["A digital-to-analog converter maps an input code to a physical output level. Each increment changes the output by one least significant bit.","With the reference divided by 2ᴺ, the highest code gives a voltage one step below the reference. Some devices specify other transfer conventions.",[69,76]],["A clock period is the time between corresponding edges of consecutive cycles. A synchronous operation lasting several cycles takes the cycle count multiplied by this period.","A faster clock shortens each cycle. Processor throughput can still depend on stalls, memory access and the number of cycles required by an instruction.",[72,77]],["A timer counts clock ticks until its register wraps to zero. A prescaler divides the clock before it reaches the counter.","An eight-bit counter starting at zero overflows after 256 ticks. A preload or a custom top value changes the number of ticks per overflow.",[71,73]],["Pulse-width modulation changes the fraction of a period spent high. The high and low intervals always add to one switching period.","At a fixed duty cycle, doubling frequency halves both intervals. In a converter these intervals set the time available for inductor current to rise and fall.",[49,6]],["An asynchronous serial frame includes a start bit, payload, optional parity and stop bits. Each non-payload bit takes transmission time.","With eight data bits, no parity and one stop bit, ten bit periods carry eight payload bits. Gaps between frames reduce actual throughput.",[71,75]],["An I²C bus uses pull-up resistors to return released lines high. Bus capacitance charges through the pull-up, producing an exponential rising edge.","The reported time spans 30% to 70% of the supply. Lower resistance speeds up the rise but increases current when a device holds the line low.",[5,114]],["A binary address selects one of a set of memory locations. Each extra address bit doubles the number of possible locations, while the word width sets the bits per location.","One kibibyte contains 1,024 bytes. The result assumes every address selects a full word and the entire address space is implemented.",[8,71]],["Switching a CMOS output charges and discharges the connected capacitance. Dynamic power depends on the number of charging events and the square of supply voltage.","Here activity is the average number of charging transitions per cycle. Leakage and short-circuit current contribute additional power in hardware.",[58,71]],["Sampling records a continuous signal at discrete instants. For an ideally band-limited baseband signal the sample rate must exceed twice the highest frequency present to avoid ambiguity at the band edge.","The margin compares the highest tone with half the sample rate. A practical anti-alias filter needs room to attenuate frequencies above the useful band.",[80,79]],["A discrete Fourier transform evaluates a finite record at equally spaced frequencies called bins. The record length in seconds determines their spacing.","A longer capture gives finer frequency spacing. Zero padding creates additional plotted points without adding measured information. Window choice also affects the ability to separate nearby tones.",[78,86]],["Different analog frequencies can produce the same sample sequence. Aliasing folds a real sinusoid into the interval from DC to half the sampling rate.","A 900 Hz tone sampled at 1,000 samples per second can appear at 100 Hz. After sampling, the observed frequency alone cannot reveal which original tone produced it.",[78,79]],["A pure delay shifts a waveform in time without changing its shape. For a sinusoid, the same delay represents a larger fraction of a cycle at higher frequency.","A delay of one period gives 360° of lag. Wrapped phase would show zero, so the unwrapped value preserves information about whole cycles.",[6,84]],["Signal-to-noise ratio compares useful signal power with unwanted noise power in the same bandwidth. The decibel scale turns power ratios into additive differences.","A 10 dB increase means ten times the power ratio. Voltage ratios use a factor of 20 only when the impedance assumptions support that conversion.",[68,97]],["Harmonic distortion measures how much of a periodic signal lies at integer multiples of its fundamental frequency. Distinct harmonic RMS values combine by root sum of squares.","This calculation includes the second and third harmonics only. Additional harmonics would increase or preserve the reported value. Broadband noise is excluded.",[6,79]],["A band-pass filter transmits a range of frequencies bounded by lower and upper half-power points. On a logarithmic frequency axis their midpoint is the geometric mean.","The bandwidth is the difference between the two edge frequencies. A higher ratio of centre frequency to bandwidth corresponds to a narrower relative passband.",[33,7]],["An ideal ADC introduces quantization error because its output steps are finite. For a full-scale sine and approximately uniform quantization error, each additional bit improves the expected SNR by about 6 dB.","Smaller signals use fewer codes. Real converters also experience distortion, jitter and analog noise, so measured performance can be lower.",[69,82]],["A moving average replaces each sample with the mean of a fixed number of consecutive samples. Equal weights make it a simple linear-phase finite impulse response filter.","A sinusoid completing one full cycle inside the window averages to zero. This gives the first response null. Longer windows also increase delay.",[79,81]],["A first-order system approaches its final value exponentially after a step input. Its time constant measures the speed of that approach independently of the final amplitude.","After three time constants the response reaches roughly 95% of the final change. Thermal systems and simple RC circuits often follow this pattern over a limited range.",[5,92]],["Damping ratio describes how quickly oscillations decay relative to the natural response. For a standard underdamped second-order system, the first peak overshoot determines this ratio.","Measure overshoot relative to the final change, not the absolute peak. Extra poles, zeros or saturation can make this estimate misleading.",[89,87]],["Two complex poles produce an oscillation inside a decaying envelope. Natural frequency sets the time scale, while damping shapes the overshoot and decay.","At fixed damping, doubling natural frequency roughly halves the response times. The 2% settling-time rule is an estimate, especially near critical damping.",[88,92]],["Negative feedback subtracts a measured fraction of the output from the command. The remaining error drives the forward path.","Large loop gain reduces sensitivity to changes in forward gain. A static gain calculation cannot establish stability because actual loops also introduce frequency-dependent phase shifts.",[63,89]],["An inverting integrator converts accumulated input voltage over time into output voltage. For a constant input, the feedback capacitor receives an approximately constant current through the input resistor.","The result is a change in output voltage. Add the initial output to obtain the final level, subject to the amplifier’s available output swing.",[25,62]],["A stable real pole contributes a decaying exponential to a system’s natural response. The magnitude of its location in radians per second is the reciprocal time constant.","A pole farther left on the real axis decays faster. Converting angular frequency to cycles per second introduces the factor 2π.",[87,7]],["Wavelength is the distance a repeating wave travels during one cycle. The velocity factor scales propagation speed relative to the speed of light in vacuum.","A signal has the same frequency when entering a cable, but a shorter wavelength if it travels more slowly. A quarter wavelength represents 90° of electrical length.",[96,94]],["Free-space path loss describes the reduction in received power between ideal isotropic antennas as a wave spreads through unobstructed space. It depends on distance measured in wavelengths.","Doubling distance adds about 6 dB of loss under this model. Obstacles, reflections, antenna alignment and near-field effects require separate treatment.",[95,93]],["A link budget tracks transmit power through antenna gains and propagation losses to estimate power at a receiver. Logarithmic units allow gains and losses to be added and subtracted directly.","Subtract the receiver sensitivity in dBm from received power to estimate link margin. Fading can consume part of that margin even when the average level looks adequate.",[94,99]],["A load different from the line’s characteristic impedance reflects part of the incident wave. Interference between forward and reflected waves produces voltage maxima and minima.","VSWR is the ratio of maximum to minimum voltage. A matched line gives 1. Reflected power is proportional to the square of reflection magnitude.",[93,95]],["Channel capacity is the theoretical upper limit on reliable information transfer for the stated bandwidth and signal-to-noise ratio under an ideal Gaussian noise model.","At fixed bandwidth, capacity grows logarithmically with linear SNR. Protocol overhead, coding and implementation constraints reduce practical payload throughput.",[82,74]],["Frequency modulation varies the instantaneous carrier frequency according to a message. Carson’s rule estimates the occupied bandwidth using peak frequency deviation and the highest modulating tone.","Increasing deviation generally creates more significant sidebands. The calculated edges are an engineering estimate, not abrupt spectral cutoffs.",[6,79]],["A dBm value expresses power relative to one milliwatt. Converting to linear power reverses the base-ten logarithm used on RF instruments.","Zero dBm equals 1 mW, while 30 dBm equals 1 W. A negative dBm value represents a positive power below one milliwatt.",[100,95]],["Logarithmic power units make large ratios easier to compare. dBW uses a one-watt reference and dBm uses a one-milliwatt reference.","For the same physical power the dBm reading always exceeds the dBW reading by 30. An unreferenced dB value describes a ratio.",[99,82]],["Series-connected cells add voltage while parallel paths add charge capacity. Nominal energy is the product of pack voltage and ampere-hour capacity.","The estimate assumes matched cells sharing current evenly. Actual usable energy depends on voltage limits, temperature, ageing and the weakest series group.",[102,103]],["Battery runtime depends on how much stored energy reaches the load. The usable fraction accounts for the permitted discharge window and efficiency accounts for conversion losses.","A changing load requires integrating power over time. Standby consumption and temperature can explain why measured runtime differs from a constant-power estimate.",[101,105]],["C-rate expresses current relative to rated ampere-hour capacity. At 1C the numerical current in amperes equals the rated capacity in ampere-hours.","At 2C the ideal discharge time is half an hour. This arithmetic does not establish the permissible current for a particular cell.",[101,102]],["Peak sun hours express daily solar irradiation as equivalent hours at reference irradiance. Multiplying by rated array power gives an ideal energy estimate.","The performance ratio accounts for combined losses such as heating, shading and conversion. The 30-day projection repeats the same average day and excludes seasonal variation.",[106,102]],["Driving range is the distance available from usable battery energy at an assumed average consumption. A consumption rating per 100 km must be converted to energy per kilometre.","Speed, cabin heating, terrain and temperature affect consumption. Use the usable energy after any reserve you intend to retain.",[102,106]],["Energy accumulates while a load draws power. A kilowatt-hour is the energy transferred by one kilowatt over one hour.","For cycling devices, use equivalent full-power hours or an average measured power. Nameplate power alone can overstate actual energy use.",[104,102]],["A wind rotor intercepts moving air over a swept area proportional to the square of its radius. The available kinetic power scales with the cube of wind speed.","The power coefficient represents the fraction captured by the rotor. Electrical output also depends on drivetrain and generator efficiency. Rated-power controls limit high-wind operation.",[43,44]],["An NTC thermistor decreases in resistance as temperature rises. The beta model relates the logarithm of its resistance ratio to reciprocal absolute temperature.","The reference temperature must correspond to the stated reference resistance. Self-heating and variation in beta across a wide span introduce error.",[109,12]],["A resistance temperature detector uses a predictable change in metal resistance to sense temperature. The linear model approximates that change relative to the resistance at 0 °C.","A Pt100 has a nominal resistance of 100 Ω at 0 °C. Lead resistance biases a two-wire measurement, especially when the sensor resistance is small.",[108,115]],["A strain gauge changes electrical resistance as its geometry and material properties change under deformation. Gauge factor relates fractional resistance change to mechanical strain.","One microstrain is one part per million of length change. A bridge circuit makes small resistance changes easier to measure and can help compensate temperature effects.",[15,118]],["A 4–20 mA transmitter represents a process variable as current. The 4 mA live zero corresponds to the bottom of the calibrated span and 20 mA to the top.","At 12 mA the signal is halfway through the span. This also works for reversed scales when the upper-current endpoint represents a smaller physical value.",[118,112]],["A shunt converts current into a small voltage that a meter can measure. Lower resistance reduces the inserted voltage drop but makes the measurement more sensitive to offsets.","A four-terminal connection separates the sensing leads from the current path. This helps prevent lead and contact resistance from dominating a milliohm measurement.",[113,115]],["A voltmeter has finite input resistance and draws current from the circuit. Together with source resistance it forms a divider that reduces the measured voltage.","A meter with high input resistance has less effect on a high-impedance source. This DC model omits probe capacitance, which matters for fast signals.",[12,114]],["An oscilloscope has a finite response time even when its input changes abruptly. A single-pole response gives the familiar approximate product of bandwidth and 10–90% rise time.","The displayed edge combines the signal, probe and oscilloscope responses. The estimate describes the instrument contribution alone.",[75,87]],["Absolute error measures the distance between a reading and a reference in the original units. Relative error divides that distance by the reference magnitude.","A small absolute difference can represent a large percentage near zero. Error against a reference is different from the uncertainty of repeated measurements.",[118,113]],["An incremental encoder produces pulses as a shaft rotates. Counting pulses during a known gate interval gives revolutions per second after division by the effective pulse count per revolution.","A longer gate improves count resolution but delays the next speed estimate. Include any quadrature edge multiplication in the pulse count per revolution.",[43,71]],["An ultrasonic range sensor estimates distance by timing an acoustic pulse to a target and back. The measured path is twice the one-way distance.","Sound speed depends on the medium and temperature. Angled surfaces and multiple echoes can cause the receiver to identify the wrong return.",[118,72]],["A two-point calibration maps raw readings to engineering units using a straight line. Subtracting the raw zero removes offset, then scaling the remaining span sets the gain.","Calibration is most reliable between the two reference points. Outside them the calculator extrapolates and the real sensor may no longer be linear.",[111,115]],["Thermal resistance relates steady power dissipation to the temperature difference along a heat path. In the electrical analogy, heat flow corresponds to current and temperature difference to voltage.","Use a thermal resistance that represents the actual mounting and cooling conditions. Short pulses require a transient thermal model because the assembly stores heat.",[57,53]]]
+$('toMath').onclick=()=>$($('solution').hidden?'result':'solution').scrollIntoView({block:'start'})
+$('toTopic').onclick=()=>$('guide').scrollIntoView({block:'start'})
+function topic(i){
+ const [group,name,desc]=tools[i], [overview,context,links]=guides[i]
+ const box=$('guide')
+ box.innerHTML='<div class="kicker">Reference &nbsp; / &nbsp; '+group+'</div><h2>'+name+'</h2><p>'+overview+'</p><h3>In practice</h3><p>'+context+'</p><h3>Related calculators</h3><div id="links"></div>'
+ for(const j of links){
+ const btn=document.createElement('button')
+ btn.textContent=tools[j][1]+'  →'
+ btn.onclick=()=>{$('query').value='';$('filter').selectedIndex=0;filter();render(j)}
+ $('links').append(btn)
+ }
+}
+function named(l){return l.split(' (')[0]}
+function suffix(l){return l.split(' (')[1]?.slice(0,-1)||''}
+function prettyNum(n){
+ const [base,power]=fmt(n).split('e')
+ return base.replace('-','−')+(power?' × 10<sup>'+Number(power)+'</sup>':'')
+}
+// Format the library's stored expressions. This parser never executes text.
+function typeset(expr,fields,values){
+ const tokens=expr.match(/\d+(?:\.\d+)?(?:e[+-]?\d+)?|[a-z]+|\*\*|[^\s]/g)
+ let pos=0
+ function parse(min=0){
+ let token=tokens[pos++],left
+ if(token==='('){left='('+parse()+')';pos++}
+ else if(token==='-')left='−'+parse(3)
+ else if(token==='pi')left='π'
+ else if(tokens[pos]==='('){
+ pos++
+ const args=[parse()]
+ while(tokens[pos]===';'){pos++;args.push(parse())}
+ pos++
+ let arg=args[0]
+ if(token==='abs')left='|'+arg+'|'
+ else if(token==='adc')left='min(⌊'+arg+'⌋, '+args[1]+')'
+ else if(token==='positive')left='max(0, '+arg+')'
+ else if(token==='sqrt')left='√<span class="rootArg">'+arg+'</span>'
+ else left=({atan:'arctan',log:'log₁₀',ln:'ln',exp:'exp',round:'round'}[token]||token)+'('+arg+')'
+ }else if(/^[a-f]$/.test(token)){
+ const i=letters.indexOf(token),n=values?.[i]
+ left=values?prettyNum(n):'<span class="variable">'+(named(fields[i][0])==='Upper'?'Upper resistance':named(fields[i][0])==='Lower'?'Lower resistance':named(fields[i][0]))+'</span>'
+ if(values&&(n<0||left.includes('×')))left='('+left+')'
+ }else left=token.includes('e')?'('+(token.split('e')[0]==='1'?'':token.split('e')[0]+' × ')+'10<sup>'+Number(token.split('e')[1])+'</sup>)':token
+ while(pos<tokens.length){
+ const op=tokens[pos],prec={'+':1,'-':1,'*':2,'/':2,'**':4}[op]
+ if(!prec||prec<min)break
+ pos++
+ const right=parse(prec+1)
+ if(op==='/')left='<span class="frac"><span>'+left+'</span><span>'+right+'</span></span>'
+ else if(op==='**')left+='<sup>'+right+'</sup>'
+ else left+=' '+({'*':'×','-':'−','+':'+'}[op])+' '+right
+ }
+ return left
+ }
+ const html=parse()
+ if(pos!==tokens.length)throw Error('Incomplete expression')
+ return html
+}
+function readableLine(text){
+ const span=document.createElement('span')
+ span.textContent=text
+ return span.innerHTML.replace(/([-+]?\d+(?:\.\d+)?) \/ (\d+(?:\.\d+)?)/g,'<span class="frac"><span>$1</span><span>$2</span></span>').replace(/\^(-?\d+)/g,'<sup>$1</sup>')
+}
+function solution(i,v,results){
+ const [,name,desc,fields,,run,out]=tools[i]
+ const area=$('steps'),body=$('formula')
+ $('solution').hidden=false
+ $('eq').lastChild.textContent=learning?'Worked solution':'Formula'
+ $('toggleSolution').textContent=learning?'Formula only':'Show working'
+ area.hidden=!learning
+ body.hidden=false
+ if(i<11){
+ const eq=i===6?body.textContent:tools[i][4].replaceAll(' · ','\n')
+ body.innerHTML=eq.split('\n').map(s=>'<div>'+readableLine(s)+'</div>').join('')
+ if(!learning)return
+ const rows=explain(v,Object.values(results))
+ area.innerHTML=rows.map(([sentence,math])=>'<p>'+readableLine(sentence)+'</p><div class="calculation">'+readableLine(math)+'</div>').join('')
+ }else{
+ const shown=fields.map(([l],j)=>{
+ const term=named(l),label=term.length<3||term===term.toUpperCase()?term:term[0].toLowerCase()+term.slice(1)
+ return label+' = '+fmt(v[j])+(suffix(l)?' '+suffix(l):'')
+ })
+ body.hidden=learning
+ body.innerHTML=out.map(([l,e])=>'<div class="calculation">'+named(l)+' = '+typeset(e,fields)+'</div>').join('')
+ if(!learning)return
+ const inputs=new Intl.ListFormat('en',{type:'conjunction'}).format(shown.map(x=>x.trim()))
+ area.innerHTML='<p>'+desc+'</p><p>Using '+inputs+', we can calculate '+new Intl.ListFormat('en').format(out.map(([key])=>named(key)))+' as follows.</p>'
+ for(const [l,e] of out){
+ const answer=fmt(results[l])+' '+suffix(l)
+ const expression=typeset(e,fields)
+ const evaluated=typeset(e,fields,v)
+ area.insertAdjacentHTML('beforeend','<div class="derivation"><div class="calculation">'+named(l)+' = '+expression+'</div><div class="calculation substituted">'+named(l)+' = '+evaluated+' <b>≈ '+answer.trim()+'</b></div></div>')
+ }
+ }
+ const resultsText=Object.entries(results).map(([key,value])=>named(key)+' '+(typeof value==='number'?fmt(value):value)+' '+suffix(key))
+ area.insertAdjacentHTML('beforeend','<div class="conclusion"><small>Result</small><div>'+resultsText.map(x=>'<span>'+readableLine(x.trim())+'</span>').join('')+'</div></div>')
+}
+function reference(v,results){
+ const [cat,name,desc,fields,formula,run,out]=tools[current]
+ const values=fields.map(([l],i)=>letters[i].toUpperCase()+' = '+fmt(v[i])+' '+(l.split(' (')[1]?.slice(0,-1)||''))
+ $('formula').textContent=values.join('   •   ')+'\n'+formula
+ $('diagram').hidden=false
+const picture=instrument(current,v,results,fields,out)
+ const panel=$('diagram')
+ const first=panel.dataset.tool!==String(current)||!panel.querySelector('.instrument')
+ const previous=panel.querySelector('details')?.open
+ if(first){
+ panel.dataset.tool=current
+ panel.innerHTML='<div class="drawingHead"><h2>'+icon(paths[0])+'<span></span></h2><button id="expandDrawing" title="Enlarge diagram" aria-label="Enlarge diagram">'+icon('M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6')+'</button></div><div id="art"></div><div id="meters"></div><small id="caption"></small><div class="tune"><select aria-label="Adjust diagram input" id="targetField"></select><button id="less" aria-label="Decrease input">−</button><button id="more" aria-label="Increase input">+</button></div><details id="ref"><summary>Input reference</summary><div id="pairs"></div></details>'
+ $('ref').open=!!previous
+ fields.forEach(([l],i)=>$('targetField').add(new Option(l,i)))
+ $('targetField').onchange=()=>refreshTune()
+ $('less').onclick=()=>adjust(-1)
+ $('more').onclick=()=>adjust(1)
+ $('expandDrawing').onclick=()=>{
+ $('bigTitle').textContent=name
+ syncLarge()
+ $('large').showModal()
+ }
+ }
+ panel.querySelector('h2 span').textContent=picture.title
+ $('art').innerHTML=picture.svg
+ $('caption').textContent=picture.note
+ $('caption').hidden=!picture.note
+ $('meters').innerHTML=out.map(([l],i)=>'<div><small>'+l.split(' (')[0]+'</small><b>'+fmt(results[i])+' '+(l.split(' (')[1]?.slice(0,-1)||'')+'</b></div>').join('')
+ $('pairs').innerHTML=fields.map(([l],i)=>'<div class="pair"><small>'+l+'</small><b>'+values[i]+'</b></div>').join('')+'<p class="note">Equations use these base units. Select an input above and use − or + to change it by 10%, or one step for counts.</p>'
+ refreshTune()
+}
+const groups=[{H:1,mH:1e-3,'µH':1e-6},{s:1,ms:1e-3,'µs':1e-6,ns:1e-9},{W:1,mW:1e-3,kW:1e3},{Wh:1,kWh:1e3},{Ah:1,mAh:1e-3},{'µV':1e-6,mV:.001,V:1,kV:1000},{'µA':1e-6,mA:.001,A:1},{'mΩ':.001,'Ω':1,'kΩ':1e3,'MΩ':1e6},{pF:1e-12,nF:1e-9,'µF':1e-6,mF:.001,F:1},{Hz:1,kHz:1e3,MHz:1e6}]
+function units(fields){
+ document.querySelectorAll('#inputs label').forEach((el,i)=>{
+ const label=fields[i][0],base=label.match(/\((\S+?)(?: RMS)?\)$/)?.[1],g=groups.find(x=>Object.hasOwn(x,base))
+ if(!g||!el.querySelector('input'))return
+ const field=el.querySelector('input'),title=label.split(' (')[0]+(label.includes('RMS')?' RMS':'')
+ field.setAttribute('aria-label',title)
+ el.firstChild.remove()
+ el.insertAdjacentHTML('afterbegin','<span>'+title+'</span>')
+ let sel=document.createElement('select')
+ sel.className='units'
+ sel.setAttribute('aria-label',title+' unit')
+ for(let unit in g)sel.add(new Option(unit,unit,false,unit===base))
+ field.dataset.scale=1
+ sel.oninput=()=>{
+  const scale=g[sel.value]/g[base]
+  if(field.value!=='')field.value=Number((field.valueAsNumber*Number(field.dataset.scale)/scale).toPrecision(14))
+  field.dataset.scale=scale
+ }
+ const row=document.createElement('div')
+ row.className='quantity'
+ el.replaceWith(row)
+ row.append(...el.childNodes,sel)
+ })
+}
+function render(i){
+ $('catalog').hidden=true
+ $('tool').hidden=false
+ document.querySelector('main').classList.remove('browsing')
+ window.scrollTo(0,0)
+
+ current=i
+ topic(i)
+ syncStar()
+ let [cat,name,intro,fields,formula]=tools[i]
+ $('category').textContent=cat
+ $('title').textContent=name
+ $('intro').textContent=intro
+ $('formula').textContent=formula
+ $('inputs').innerHTML=fields.map(([label,d,min])=>'<label>'+label+(Array.isArray(d)?'<select>'+d.map((x,j)=>'<option '+(j===min?'selected':'')+'>'+x+'</option>').join('')+'</select>':'<input type="'+(typeof d==='string'?'text':'number')+'" step="any" value="'+d+'">')+'</label>').join('')
+ units(fields)
+ document.querySelectorAll('#menu button').forEach((el,k)=>el.classList.toggle('active',i===k))
+ update()
+}
+function diagram(values,res){
+ const [a,b,c,d]=values,[x,y,z]=res
+ let title='Circuit diagram',s='',extra=''
+ const hot='var(--accent)',ink='var(--text)'
+ function path(shape,color=ink){s+='<path d="'+shape+'" fill="none" stroke="'+color+'" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>'}
+ function dot(X,Y,r=4,color=ink,fill=color){s+='<circle cx="'+X+'" cy="'+Y+'" r="'+r+'" stroke="'+color+'" stroke-width="2" fill="'+fill+'"/>'}
+ function label(X,Y,t,h=false){s+='<text text-anchor="middle" '+(String(t).length>14 && X!==203 && X!==205?'textLength="110" lengthAdjust="spacingAndGlyphs"':'')+' class="'+(h?'hot':'')+'" x="'+X+'" y="'+Y+'">'+t+'</text>'}
+ function num(n,u){return Number(n.toPrecision(6))+' '+u}
+ function val(i,n,u){
+ const el=$('inputs').children[i],sel=el.querySelector('.units')
+ return sel?num(n/Number(el.querySelector('input').dataset.scale),sel.value):num(n,u)
+ }
+ function resistor(X,Y,vertical=false){
+ path('M'+X+' '+Y+(vertical?'v10l-9 5 18 8-18 8 18 8-18 8 9 5v10':'h10l5-9 8 18 8-18 8 18 8-18 5 9h10'))
+ }
+ function cap(X,Y,vertical=false){path('M'+X+' '+Y+(vertical?'v27m-19 0h38m-38 8h38m-19 0v27':'h27m0-19v38m8-38v38m0-19h27'))}
+ function source(ac=false){
+ dot(82,125,24,ink,'var(--card)')
+ path(ac?'M65 125q8-22 17 0t17 0':'M75 115h14m-7-7v14m-7 14h14',hot)
+ }
+ function ground(X,Y){path('M'+X+' '+Y+'v8m-14 0h28m-23 6h18m-13 6h8')}
+ function pin(X,Y){dot(X,Y,5,hot,'var(--card)')}
+ if(current===1||current===4){
+ const ac=current===4
+ source(ac)
+ path('M82 101V47H262V94M262 156V201H82V149')
+ path('M124 47h70l-9-6m9 6-9 6',hot)
+ label(164,30,ac?val(1,b)+' RMS':val(3,y),true)
+ label(147,174,ac?val(0,a)+' RMS':val(1,x))
+ if(ac){
+ path('M222 94h80v62h-80z')
+ label(262,120,'AC load');label(262,141,'PF '+fmt(c))
+ }else{resistor(262,94,true);label(334,130,val(2,z))}
+ label(205,232,'Real power  ·  '+num(ac?x:res[3],'W'),true)
+ }else if(current===2){
+ label(203,20,'Series  ·  '+num(x,'Ω'),true)
+ path('M40 71H93M155 71H251M313 71H366M40 188H83V154H172M234 154H323V222H234M172 222H83V188M323 188H366')
+ resistor(93,71);resistor(251,71);resistor(172,154);resistor(172,222)
+ label(124,52,val(0,a));label(282,52,val(1,b))
+ label(203,115,'Parallel  ·  '+num(y,'Ω'),true)
+ label(203,178,'R₁  '+val(0,a));label(203,207,'R₂  '+val(1,b))
+ for(let Y of [71,188]){pin(40,Y);pin(366,Y)}
+ dot(83,188);dot(323,188)
+ }else if(current===3){
+ title='Resistor markings'
+ path('M20 121H386')
+ s+='<rect x="52" y="90" width="302" height="62" rx="24" fill="#dfc59d" stroke="#af9067"/>'
+ ;[colors[a+1],colors[b],colors[c],'gold'].forEach((color,i)=>{
+ const X=[92,158,224,312][i]
+ s+='<rect x="'+(X-9)+'" y="90" width="18" height="62" fill="'+color+'"/>'
+ path('M'+X+' 85V63',hot)
+ label(X,53,[a+1,b,'×10'+ '⁰¹²³⁴⁵⁶⁷⁸⁹'[c],'±5%'][i],true)
+ label(X,177,color)
+ })
+ label(203,218,fmt(x)+' Ω'+'  ±5%',true)
+ }else if(current===5||current===7){
+ let transient=current===5,discharge=transient&&a,high=!transient&&a
+ if(!discharge)source(!transient)
+ path('M82 101V54H152M214 54H270V94M270 156V204H82V149')
+ if(discharge){path('M82 101V149');label(70,30,'Discharge')}
+ ;(high?cap:resistor)(152,54)
+ ;(high?resistor:cap)(270,94,true)
+ const R=val(transient?2:1,transient?c:b),C=val(transient?3:2,transient?d:c)
+ label(183,23,high?C:R)
+ label(336,131,high?R:C)
+ path('M270 54H355',hot);dot(270,54);pin(355,54);label(353,35,transient?'Vc':'Vout',true)
+ label(151,174,transient?(a?'Initial ':'')+val(1,b):val(3,d))
+ ground(177,204)
+ label(318,231,transient?'τ = '+num(x,'ms'):'fc = '+fmt(x)+' Hz',true)
+ }else if(current===6){
+ picker(a,values,res);return
+ }else if(current===8){
+ title='Binary register'
+ const bits=y.padStart(Math.max(8,8*Math.ceil(y.length/8)),'0')
+ $('diagram').innerHTML='<h2>'+icon(paths[current])+title+'</h2><div class="bits">'+[...bits].map((bit,i)=>'<button data-bit="'+i+'" aria-label="Bit '+(bits.length-i-1)+'" aria-pressed="'+(bit==='1')+'" class="'+(bit==='1'?'high':'')+'">'+bit+'</button>').join('')+'</div><small>Tap a bit to flip it. The rightmost bit represents 1.</small>'
+ $('diagram').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+ const n=BigInt(x)^(1n<<BigInt(bits.length-1-Number(btn.dataset.bit)))
+ $('inputs').querySelector('input').value=n.toString([10,2,16][a]).toUpperCase()
+ update()
+ })
+ return
+ }else if(current===9){
+ title='Gate diagram'
+ const inv=[3,4,5,6].includes(a),not=a===6
+ const wire=v=>v?hot:'var(--muted)'
+ for(let [Y,v,name] of not?[[125,b,'A']]:[[99,b,'A'],[151,c,'B']]){
+ path('M86 '+Y+'H'+(not||a%3===0?151:171),wire(v));dot(86,Y,5,wire(v))
+ label(49,Y+5,name+' = '+v,v)
+ }
+ if(not)path('M151 69L257 125L151 181Z')
+ else if(a%3===0)path('M151 72H204A53 53 0 0 1 204 178H151Z')
+ else{path('M151 72Q206 125 151 178Q226 178 257 125Q226 72 151 72Z');if(a%3===2)path('M139 72Q194 125 139 178')}
+ if(inv)dot(264,125,7,ink,'var(--card)')
+ path('M'+(inv?271:257)+' 125H321',wire(x));dot(321,125,5,wire(x))
+ label(359,130,'Y = '+x,x);label(203,39,gates[a]);label(203,218,x?'HIGH · 1':'LOW · 0',x)
+ }else{
+ title='Logic circuit'
+ const parts=x.split(' + ')
+ if(x==='0'||x==='1'){label(117,130,'Constant '+x);path('M168 125H282',hot);label(320,130,'Y = '+x,true)}
+ else{
+ parts.forEach((term,i)=>{
+ const Y=parts.length===1?125:66+i*118,inputs=term.match(/¬?[AB]/g)
+ inputs.forEach((input,j)=>{
+ const h=inputs.length===1?Y:Y-18+j*36
+ label(33,h+5,input.slice(-1));path('M49 '+h+'H70')
+ if(input.startsWith('¬')){path('M70 '+(h-13)+'l25 13-25 13Z');dot(100,h,5,ink,'var(--card)');path('M105 '+h+'H135')}
+ else path('M70 '+h+'H135')
+ })
+ if(inputs.length===2)path('M135 '+(Y-30)+'h28a30 30 0 0 1 0 60h-28Z')
+ else path('M135 '+Y+'H193')
+ if(parts.length===2)path('M193 '+Y+'H219V'+(i?145:105)+'H261')
+ else path('M193 125H345',hot)
+ })
+ if(parts.length===2){path('M246 85Q286 125 246 165Q302 165 323 125Q302 85 246 85Z');path('M323 125H345',hot)}
+ label(369,130,'Y',true)
+ }
+ label(203,235,'Y = '+x,true)
+ }
+ $('diagram').innerHTML='<h2>'+icon(paths[current])+title+'</h2><svg class="circuit" viewBox="0 0 406 248" role="img" aria-label="'+title+' for '+tools[current][1]+'">'+s+'</svg>'+extra
+}
+function draw(values,res){
+ $('diagram').hidden=false
+ if(current!==0)return diagram(values,res)
+ const [v,a,b]=values,out=res[0]
+ const show=i=>{const el=$('inputs').children[i];return +Number(el.querySelector('input').value).toPrecision(4)+' '+el.querySelector('select').value}
+
+ $('diagram').innerHTML='<h2>'+icon(paths[0])+'Circuit diagram</h2>'+ `
+ <svg class="circuit" viewBox="0 0 406 248" role="img" aria-label="Series divider with output tapped across R2">
+ <g fill="none" stroke="var(--text)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M93 95V24H214V44l-10 5 20 8-20 8 20 8-20 8 10 5V144l-10 5 20 8-20 8 20 8-20 8 10 5V211H93V143"/>
+ <circle cx="93" cy="119" r="24"/><path d="M87 109h12m-6-6v12m-6 13h12M153 211v11m-14 0h28m-23 6h18m-13 6h8"/>
+ <path d="M214 116H312" stroke="var(--accent)"/><circle cx="214" cy="116" r="4" fill="var(--accent)" stroke="var(--accent)"/><circle cx="317" cy="116" r="5" stroke="var(--accent)"/>
+ </g><g font-size="15" font-weight="600" fill="var(--text)">
+ <text x="32" y="124" text-anchor="middle">Vin</text><text x="49" y="151" text-anchor="middle">${show(0)}</text>
+ <text x="242" y="70">R₁ · ${show(1)}</text><text x="242" y="170">R₂ · ${show(2)}</text>
+ <g fill="var(--accent)" text-anchor="middle"><text x="317" y="99">Vout</text><text x="317" y="141">${fmt(out)} V</text></g></g></svg>`
+}
+let spatial=false,signal
+function mesh(){
+ if(!signal)return
+ const [shape,peak,hz,phase,offset,k]=signal
+ const rad=Math.PI/180,A=$('yaw').value*rad,B=$('pitch').value*rad
+ const cs=Math.cos(A),sn=Math.sin(A),tilt=Math.sin(B)
+ const scale=Math.min(1,145/((235*Math.abs(sn)+108*cs)*tilt+65*Math.cos(B)))
+ const project=(t,p,v)=>{
+ const X=470*(t-.5),Z=216*(p-.5)
+ return [380+scale*(X*cs+Z*sn),203+scale*((X*sn-Z*cs)*tilt-65*v*Math.cos(B))]
+ }
+ let svg=''
+ function line(points,stroke='var(--border)',width=1,opacity=1){
+ svg+='<polyline fill="none" stroke-linejoin="round" points="'+points.map(pair=>pair.map(n=>n.toFixed(2)).join(',')).join(' ')+'" stroke="'+stroke+'" stroke-width="'+width+'" opacity="'+opacity+'"/>'
+ }
+ function label(t,p,v,text,dx,dy){const [X,Y]=project(t,p,v);svg+='<text x="'+(X+dx)+'" y="'+(Y+dy)+'" text-anchor="middle">'+text+'</text>'}
+ for(let j=0;j<=8;j++){line([project(j/8,0,-1),project(j/8,1,-1)]);line([project(0,j/8,-1),project(1,j/8,-1)])}
+ line([project(0,0,1),project(0,0,-1),project(1,0,-1)],'var(--muted)')
+ const wave=u=>sample(shape,u+phase/360,k)
+ for(let j=12;j>=0;j--){
+ const pts=[]
+ for(let i=0;i<=720;i++){
+ const t=i/720,u=i/360+j/24
+ if(i&&Math.abs(wave(u)-wave(u-1/360))>.65)pts.push(project(t,j/12,wave(u-1/360)))
+ pts.push(project(t,j/12,wave(u)))
+ }
+ line(pts,j?'var(--accent)':'#0ba989',j?1.8:3.7,j?.35+.035*(12-j):1)
+ }
+ label(0,0,1,fmt(offset+peak)+' V',-14,-15)
+ label(0,0,-1,fmt(offset-peak)+' V',-28,19)
+ label(.5,0,-1,'Time (ms)',0,33)
+ label(1,0,-1,fmt(2000/hz)+' ms',12,20)
+ label(1,1,1,'Phase +180°',10,-15)
+ label(1,0,1,'+0°',22,-6)
+ $('mesh').innerHTML=svg
+}
+let drag
+$('mesh').onpointerdown=e=>{drag=[e.clientX,e.clientY,+$('yaw').value,+$('pitch').value];$('mesh').setPointerCapture(e.pointerId)}
+$('mesh').onlostpointercapture=()=>drag=null
+$('mesh').onpointermove=e=>{if(!drag)return;$('yaw').value=drag[2]+(e.clientX-drag[0])*.35;$('pitch').value=drag[3]-(e.clientY-drag[1])*.3;mesh()}
+$('yaw').oninput=$('pitch').oninput=mesh
+$('home').onclick=()=>{$('yaw').value=29;$('pitch').value=31;mesh()}
+$('flat').onclick=()=>{spatial=false;update()}
+$('depth').onclick=()=>{spatial=true;update()}
+function explain(v,r){
+ const [a,b,c,d]=v,[x,y,z,w]=r,f=fmt
+ let rows=[]
+ const step=(why,math)=>rows.push([why,math])
+ switch(current){
+ case 0:
+ step('The resistors are in series. Add their resistances in kΩ.',b+' + '+c+' = '+f(b+c)+' kΩ')
+ step('Divide the supply voltage by the total resistance. Volts divided by kΩ gives mA.',a+' / '+f(b+c)+' = '+f(y)+' mA')
+ step('The output is the voltage drop across R₂.',f(y)+' mA × '+c+' kΩ = '+f(x)+' V')
+ step('R₂ sets the fraction of the supply at the output.',c+' / '+f(b+c)+' × 100 = '+f(z)+' %');break
+ case 1:
+ step('Rearrange Ohm’s law for the selected unknown.', ['I = V / R','V = I × R','R = V / I'][a])
+ step('Substitute the known values in volts, ohms and amperes.',[f(x)+' / '+f(z)+' = '+f(y)+' A',f(y)+' × '+f(z)+' = '+f(x)+' V',f(x)+' / '+f(y)+' = '+f(z)+' Ω'][a])
+ step('Multiply voltage by current to find the power dissipated.',f(x)+' × '+f(y)+' = '+f(w)+' W');break
+ case 2:
+ step('Series resistors carry the same current. Their voltage drops add.',a+' + '+b+' = '+f(x)+' Ω')
+ step('Parallel branches share the same voltage. Add their conductances in siemens.','1 / '+a+' + 1 / '+b+' = '+f(1/y)+' S')
+ step('Invert the total conductance to get parallel resistance.','1 / '+f(1/y)+' = '+f(y)+' Ω');break
+ case 3:
+ step('Read the first two bands as decimal digits.',colors[a+1]+' → '+(a+1)+', '+colors[b]+' → '+b)
+ step('The third band sets the power of ten.',(10*(a+1)+b)+' × 10^'+c+' = '+f(x)+' Ω')
+ step('Gold allows 5% variation in either direction.',f(x)+' ± '+f(x*.05)+' Ω gives '+f(y)+' to '+f(z)+' Ω');break
+ case 4:
+ step('Multiply the RMS values for apparent power.',a+' × '+b+' = '+f(z)+' VA')
+ step('The power factor gives the fraction converted to real power.',f(z)+' × '+c+' = '+f(x)+' W')
+ step('For this lagging load, the remaining component is reactive.',f(z)+' × √(1 − '+c+'²) = '+f(y)+' var');break
+ case 5:
+ step('Resistance times capacitance sets the time scale.',c+' kΩ × '+d+' µF = '+f(x)+' ms')
+ for(const n of [1,5])step('At '+f(n*x)+' ms, the capacitor has '+(a?'retained ':'reached ')+f(100*(a?Math.exp(-n):1-Math.exp(-n)))+'% of the '+(a?'initial':'supply')+' voltage.',b+' × '+(a?'exp(−'+n+')':'(1 − exp(−'+n+'))')+' = '+f(n===1?y:z)+' V');break
+ case 6:{
+ const param=waves[a][3],k=v[5]
+ step('The reference frequency sets the length of each repeated cycle.'+(a===9?' Full-wave rectification repeats twice per input cycle.':repeats(a,k)===6?' Zero modulation leaves only the carrier.':''),'1000 / '+c+(repeats(a,k)>1?' / '+repeats(a,k):'')+' = '+f(x)+' ms')
+ step('Shift the reference cycle by the phase, then scale the function and add DC offset.',f(v[4])+' V + '+f(b)+' V × ('+waves[a][1]+')')
+ if(param)step(param[0]+' controls the shape.',[6,12,14,16].includes(a)?k+'% = '+f(k/100):String(k))
+ if(a===14||a===15)step('The carrier runs at six times the reference frequency.','6 × '+c+' = '+f(6*c)+' Hz')
+ step('Average the voltage over a cycle to find its DC component.', 'Mean ≈ '+f(z)+' V')
+ step(a===6?'Weight the squared high and low levels by their fractions of the cycle.':'Square 12,000 evenly spaced voltage samples, average them and take the square root.','RMS ≈ √('+f(y*y)+') = '+f(y)+' V')
+ step('Subtract the minimum voltage from the maximum. Smooth complex shapes use sampled estimates.','Vpp ≈ '+f(w)+' V');break}
+ case 7:{
+ const t=b*c*1e-6
+ step('Convert kΩ and nF to a time constant in seconds.',b+' × '+c+' × 10⁻⁶ = '+f(t)+' s')
+ step('At cutoff the output is about 70.7% of the input.','1 / (2π × '+f(t)+') = '+f(x)+' Hz')
+ step('Compare test frequency to cutoff.','x = '+d+' / '+f(x)+' = '+f(d/x))
+ step('Calculate the voltage ratio and express it in decibels.',(a?'x':'1')+' / √(1 + x²) = '+f(y)+' V/V → 20 log₁₀(gain) = '+f(z)+' dB');break}
+ case 8:{
+ let bits=[...y].reverse().flatMap((bit,i)=>bit==='1'?['2^'+i]:[]).reverse()
+ step('Read the input in its selected base.',b+' (base '+[10,2,16][a]+') = '+x+' (decimal)')
+ step('Each set bit contributes a power of two, starting at zero on the right.',(bits.join(' + ')||'0')+' = '+x)
+ step('Group bits into fours from the right. Each group gives one hexadecimal digit.',y.padStart(4*z.length,'0').match(/..../g).join(' ')+' → '+z);break}
+ case 9:
+ step('Read the selected input states.','A = '+b+(a===6?'':', B = '+c))
+ step(['Both inputs must be high.','At least one input must be high.','The inputs must differ.','Invert AND.','Invert OR.','Invert XOR.','Reverse the input.'][a],gates[a]+'('+b+(a===6?'':', '+c)+') = '+x)
+ step('Match these inputs to the highlighted row in the truth table.',x?'Y = 1 (HIGH)':'Y = 0 (LOW)');break
+ case 10:{
+ const terms=['¬A¬B','¬AB','A¬B','AB'].filter((_,i)=>v[i])
+ step('Write one AND term for each row with output 1. Negate inputs that are 0.',terms.join(' + ')||'No high rows')
+ const pairs=[[0,1,'¬A'],[2,3,'A'],[0,2,'¬B'],[1,3,'B']].filter(([i,j])=>v[i]&&v[j])
+ step('For pairs differing in one input, keep only the unchanged input.',pairs.map(([i,j,t])=>['00','01','10','11'][i]+' and '+['00','01','10','11'][j]+' → '+t).join(', ')||'No rows can be paired.')
+ step(terms.length===4?'All rows are high, so the output is constant.':'Combine the remaining terms with OR.','Y = '+x);break}
+ }
+ return rows
+}
+function formatEquation(){
+ const line=$('formula')
+ line.textContent=line.textContent.replaceAll(' · ','\n').replaceAll('. V(t)', '\nV(t)').replaceAll('. g(u)', '\ng(u)')
+}
+function update(){
+ $('steps').hidden=true
+ $('view').hidden=current!==6
+ $('surface').hidden=true
+ $('flat').setAttribute('aria-pressed',!spatial)
+ $('depth').setAttribute('aria-pressed',spatial)
+ $('workspace').classList.toggle('split',true)
+ $('diagram').hidden=true
+ let [,name,,fields,,calc]=tools[current],els=[...document.querySelectorAll('#inputs input,#inputs select:not(.units)')]
+ try{
+ if(current===6){
+ const shape=els[0].selectedIndex,param=waves[shape][3],field=els[5]
+ if(field.dataset.shape!==String(shape)){
+ field.dataset.shape=shape
+ if(param){field.parentElement.firstChild.textContent=param[0];field.value=param[1]}
+ }
+ }
+ let values=els.map((el,k)=>{
+ let [label,d,min,max]=current===6&&k===5?(waves[els[0].selectedIndex][3]||fields[k]):fields[k]
+ el.parentElement.hidden=(current===6&&k===5&&!waves[els[0].selectedIndex][3])||(name==='Ohm’s law'&&k===[3,1,2][els[0].selectedIndex])||(name==='Logic gates'&&k===2&&els[0].selectedIndex===6)
+ if(el.parentElement.hidden)return 0
+ if(Array.isArray(d))return el.selectedIndex
+ if(typeof d==='string')return el.value.trim()
+ let v=el.valueAsNumber*Number(el.dataset.scale||1)
+ if(current>=11&&(!Number.isFinite(v)||v<min||v>max||(fields[k][4]&&!Number.isInteger(v))))throw Error(label+' — '+(fields[k][4]?'whole numbers only. ':'')+(min===1e-30?'Enter a positive value.':'Range '+min+' to '+max+'.'))
+ if(!Number.isFinite(v)||v>1e30||v<(min??1e-30)||v>(max??Infinity))throw Error(current===6&&max!==undefined?'Enter '+label+' between '+min+' and '+max+'.':'Check '+label+'. '+(max===1?'Use 0 to 1.':min===0?'Use 0 to 1e30.':'Use a positive number in range.'))
+ return v
+ })
+ let [results,graphic='']=calc(...values)
+ if(current===6&&spatial){signal=values;graphic='';$('surface').hidden=false;mesh()}
+ if(current===3)graphic=''
+ if(current===8)results={'Decimal (base 10)':results.Decimal,'Binary (base 2)':results.Binary,'Hexadecimal (base 16)':results.Hexadecimal}
+ formatEquation()
+ if(current>=11)reference(values,Object.values(results))
+ else draw(values,Object.values(results))
+ solution(current,values,results)
+ $('screen').innerHTML='<div class="results">'+Object.entries(results).map(([k,v])=>'<div><small>'+k.split(' (')[0]+'</small><strong>'+(typeof v==='number'?fmt(v):v)+' <b>'+(k.includes(' (')?k.split(' (')[1].slice(0,-1):'')+'</b></strong></div>').join('')+'</div>'+graphic
+ }catch(e){$('solution').hidden=true;$('screen').textContent=e.message}
+}
+const saved=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
+function persist(key,v){try{localStorage.setItem(key,JSON.stringify(v))}catch{}}
+let learning=saved('learning',true)
+$('toggleSolution').onclick=()=>$('study').click()
+$('study').setAttribute('aria-pressed',learning)
+$('study').insertAdjacentHTML('afterbegin',icon('M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20'))
+$('study').onclick=()=>{learning=!learning;persist('learning',learning);$('study').setAttribute('aria-pressed',learning);update();if(learning)$('eq').scrollIntoView({behavior:'smooth',block:'center'})}
+const favourite=new Set(saved('favourites',[]))
+function syncStar(){
+ const name=tools[current][1],on=favourite.has(name)
+ $('star').textContent=on?'★':'☆'
+ $('star').title=(on?'Remove from favourites':'Add to favourites')+' · '+name
+ $('star').setAttribute('aria-label',$('star').title)
+ $('star').setAttribute('aria-pressed',on)
+}
+$('browse').insertAdjacentHTML('afterbegin',icon('M3 5h7l2 3h9v12H3zM3 10h18'))
+for(const cat of cats)$('filter').add(new Option(cat,cat))
+function browse(){
+ $('catalog').hidden=false;$('tool').hidden=true;document.querySelector('main').classList.add('browsing')
+ window.scrollTo(0,0)
+}
+$('browse').onclick=()=>{$('query').value='';$('filter').selectedIndex=0;browse();filter()}
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’']/g,'').replaceAll('-',' ')
+const categoryIcons=[0,6,9,1,3,4,2,4,0,10,6,7,5,4,2]
+function filter(){
+ const q=norm($('query').value.trim()),cat=$('filter').value,seen=new Set(),idx=$('filter').selectedIndex
+ document.querySelectorAll('#menu button').forEach((el,k)=>{
+  const [group,name,desc]=tools[k],fav=favourite.has(name)
+  el.hidden=!!((idx===1?!fav:idx&&cat!==group)||!q.split(/\s+/).every(word=>norm([group,name,desc,tools[k][4],...tools[k][3].map(f=>f[0]),k===6?waves.map(w=>w[0]).join(' '):''].join(' ')).includes(word)))
+  el.querySelector('span').textContent=fav?'★':''
+  if(!el.hidden)seen.add(group)
+ })
+ document.querySelectorAll('#menu h3').forEach(h=>h.hidden=!seen.has(h.textContent))
+ $('empty').hidden=seen.size>0
+ $('empty').textContent=idx===1&&!favourite.size?'Use ☆ beside a tool title to save it.':'No matches. Try another category or search.'
+ const all=!idx&&!q,list=$('shelves');list.replaceChildren()
+ const found=[...document.querySelectorAll('#menu button')].flatMap((el,i)=>el.hidden?[]:[i])
+ $('total').textContent=all?tools.length+' calculators   /   '+cats.length+' subjects':found.length+' of '+tools.length+' calculators'
+ $('catalog').querySelector('h1').textContent=all?'Electrical Library':idx?cat:'Search results'
+ $('catalog').querySelector('p').textContent=all?'Choose a subject or search by tool, component or quantity.':found.length?'Select a calculator to open it.':$('empty').textContent
+ for(let i of all?cats.keys():found){
+ const subset=all?tools.filter(t=>t[0]===cats[i]):null
+ const card=document.createElement('button')
+ card.innerHTML=icon(paths[categoryIcons[all?i:cats.indexOf(tools[i][0])]])+'<small>'+(all?subset.length+' tools':tools[i][0])+'</small><b>'+(all?cats[i]:tools[i][1])+'</b><span>'+(all?subset.slice(0,3).map(t=>t[1]).join(' · '):tools[i][2])+'</span>'
+ card.onclick=()=>{if(all){$('filter').value=cats[i];browse();filter()}else render(i)}
+ list.append(card)
+ }
+}
+$('star').onclick=()=>{
+ const name=tools[current][1]
+ if(favourite.has(name))favourite.delete(name)
+ else favourite.add(name)
+ persist('favourites',[...favourite]);syncStar();filter()
+}
+$('query').oninput=$('filter').onchange=()=>{browse();filter()}
+$('query').onkeydown=e=>{if(e.key==='Enter')document.querySelector('#menu button:not([hidden])')?.click()}
+tools.forEach(([cat,name],i)=>{
+ if(!i||tools[i-1][0]!==cat)$('menu').insertAdjacentHTML('beforeend','<h3>'+cat+'</h3>')
+ let btn=document.createElement('button')
+ btn.innerHTML=icon(paths[i]||paths[categoryIcons[cats.indexOf(cat)]])+name+'<span aria-hidden="true" style="color:#d49b27;margin-left:auto"></span>'
+ btn.onclick=()=>render(i)
+ $('menu').append(btn)
+})
+$('inputs').oninput=update
+$('reset').onclick=()=>render(current)
+filter()
+if(location.hash==='#waveforms')render(6)
+</script></html>
